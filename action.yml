@@ -211,14 +211,13 @@ runs:
       run: |
         set -euo pipefail
         python -m pip install --upgrade pip
-        pip install -r "${{ github.action_path }}/requirements.txt"
+        pip install "${{ github.action_path }}"
 
     - name: Run Ansible action runtime
       id: run-action
       shell: bash
       run: |
         set -euo pipefail
-        export PYTHONPATH="${{ github.action_path }}/src"
         python -m ansible_action.main
       env:
         INPUT_EXECUTION_MODE: ${{ inputs.execution_mode }}

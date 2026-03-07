@@ -29,8 +29,9 @@ jobs:
           COVERAGE_MIN: 80
 
       - name: Publish pytest coverage summary
-        uses: VatsalJagani/pytest-cov-action@v0.4
+        uses: VatsalJagani/pytest-cov-action@v1.3
         if: ${{ always() }}
         with:
           pytest_results_file: "junit/test-results.xml"
           pytest_cov_file: "junit/coverage.xml"
+          pytest_cov_failure_threshold: 80
