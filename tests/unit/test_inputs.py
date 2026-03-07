@@ -21,6 +21,7 @@ def _set_required(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_parse_inputs_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
     _set_required(monkeypatch)
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "push")
     parsed = parse_inputs()
     assert parsed.automation_repo == "org/env-repo"
     assert parsed.automation_ref == "main"
