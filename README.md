@@ -1,4 +1,6 @@
-# GitHub Action Ansible Runner
+# ansible-action
+
+GitHub Action for Ansible install, upgrade, playbook runs, and ad-hoc execution.
 
 Custom GitHub Action (Python-based) to run generic Ansible automation from GitHub Actions with strong summaries, secure credential handling, and support for both GitHub-hosted Linux and self-hosted Linux runners.
 
@@ -48,7 +50,7 @@ This action is an open-source Ansible runner for CI/CD pipelines. It focuses on 
 5. Prepare credential mode:
    - GitHub secrets direct variables.
    - Ansible Vault password from GitHub Secret (password-only in v0.x).
-6. Run pre-checks (optional): lint/syntax and mandatory PR check-mode gate.
+6. Apply mandatory PR check-mode gate when configured.
 7. Execute `ansible-playbook` with streamed logs to GitHub Action output.
 8. Parse play recap and publish:
    - Rich GitHub Step Summary.
@@ -61,12 +63,18 @@ This action is an open-source Ansible runner for CI/CD pipelines. It focuses on 
 - Default package install uses `ansible_install_type: core` and `ansible_version: latest`; switch `ansible_install_type` to `full` when you need the meta `ansible` package or pin `ansible_version` to a specific release.
 - Automation and inventory repo/ref inputs default to the current workflow repository and ref, so most single-repo playbook runs only need to set playbook and inventory paths.
 - Playbook runs map to `ansible-playbook -i <inventory_path> <playbook_path>`, and ad-hoc runs map to `ansible <host_pattern> -i <inventory_path> -m <module> [-a <module_args>]` plus selected options.
+- Uploaded artifacts use a default retention of 14 days.
 
 ### Security Defaults
 - Linux-only runners for v0.x/v1 baseline.
 - Allow both `GITHUB_TOKEN` (default internal access) and optional user-provided token.
 - Short-lived temp files for vault password; delete after run.
 - Support enterprise networking via standard proxy env (`HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY`) and optional CA bundle input.
+
+## Workflow Permissions
+
+- Recommended minimum: `permissions: contents: read`.
+- For private cross-repo access, provide `automation_token` and/or `inventory_token` with read access to target repositories.
 
 
 ## Action Inputs
@@ -150,6 +158,12 @@ This action is an open-source Ansible runner for CI/CD pipelines. It focuses on 
 | `failure_hint` | remediation hint for failures |
 | `first_failed_task` | first failed ansible task when detectable |
 
+## Output Behavior by Execution Mode
+
+- `run_playbook` and `run_ad_hoc_command`: recap fields (`ok`, `changed`, `failed`, etc.) are populated from parsed command output when available.
+- `install_or_upgrade_ansible`: no playbook/ad-hoc run occurs, so recap counters remain `0` and resolved refs remain `n/a`.
+- On successful install-only runs, `status=success`, `exit_code=0`, and `failure_category=none`.
+
 
 ## Common User Needs and Supported Inputs
 
@@ -185,17 +199,6 @@ This action is an open-source Ansible runner for CI/CD pipelines. It focuses on 
 - `run_playbook`: runs `ansible-playbook` using runner-installed Ansible and skips install step.
 - `run_ad_hoc_command`: runs `ansible` ad-hoc command (`host pattern + module + args`) and skips install step.
 
-## Conditional Input Rules
-
-- `execution_mode=install_or_upgrade_ansible`:
-   - No playbook/ad-hoc input is required.
-- `execution_mode=run_playbook`:
-   - Required: `playbook_path`, `inventory_path`.
-   - Invalid in this mode: `ad_hoc_module`, `ad_hoc_module_args`.
-- `execution_mode=run_ad_hoc_command`:
-   - Required: `inventory_path`, `host_pattern`.
-   - Invalid in this mode: `playbook_path`, `start_at_task`, `tags`, `skip_tags`.
-
 ## Current Release Strategy
 - Start at `v0.1.0`.
 - Use `release-please` for versioning and release notes.
@@ -220,11 +223,13 @@ on:
 jobs:
   run-playbook:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
 
       - name: Run Ansible automation
-        uses: your-org/github-action-ansible-runner@v0
+        uses: VatsalJagani/ansible-action@v0.1.0
         with:
           # defaults to current repository/ref when omitted
           playbook_path: playbooks/deploy.yml
@@ -286,6 +291,8 @@ on:
 jobs:
   run-playbook:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
 
@@ -311,12 +318,9 @@ jobs:
 - Inventory source from same repo or external `inventory_repo` + `inventory_ref`.
 - Host targeting support (`host_pattern` -> ansible `-l` in playbook mode, host selector in ad-hoc mode).
 - PR check-mode enforcement (`enforce_check_mode_on_pr`).
-- GitHub Summary generation and output variables for key recap stats.
+- GitHub Summary generation with emoji/badge-enhanced visual status and key recap stats.
 - Artifact upload of summary, raw logs, and recap JSON.
 - Credential model with token precedence and vault password-file mode.
-
-## v0.2 Hardening Enhancements
-
 - Git clone/fetch transient failure retries with exponential backoff.
 - Failure classification for actionable categories (`connectivity`, `authentication`, `syntax`, `dependency`, `timeout`, etc.).
 - Step summary includes failure analysis and first failed task when detectable.
@@ -329,27 +333,6 @@ jobs:
 - Strict output contract test ensures `action.yml` outputs stay aligned with runtime contract.
 - Snapshot-based contract tests now enforce stable output interface across runtime and `action.yml`.
 - Snapshot-based input contract tests enforce stable input names/defaults across `action.yml` and runtime parser contract.
-
-## Inputs and Outputs
-
-Canonical contract is maintained in `action.yml` and enforced by contract snapshots; maintainer notes live in [DEV.md](DEV.md).
-
-High-value outputs for downstream jobs:
-- `status`, `exit_code`
-- `changed`, `failed`, `unreachable`, `ok`, `skipped`, `rescued`, `ignored`
-- `play_recap_json`, `summary_path`, `log_path`
-- `automation_repo_resolved_ref`, `inventory_repo_resolved_ref`
-
-Common operator-focused inputs:
-- mode and workspace: `execution_mode`, `working_directory`
-- install and runtime: `ansible_version`, `ansible_install_type`, `python_version`
-- repository access: `automation_repo`, `automation_ref`, `automation_token`, `inventory_repo`, `inventory_ref`, `inventory_token`
-- execution and targeting: `playbook_path`, `inventory_path`, `host_pattern`, `ad_hoc_module`, `ad_hoc_module_args`
-- playbook and ansible options: `check_mode`, `enforce_check_mode_on_pr`, `tags`, `skip_tags`, `verbosity`, `extra_vars`, `extra_vars_file`, `diff_mode`, `become`, `become_user`, `forks`, `timeout`, `start_at_task`, `ansible_config_path`, `vault_password_secret_env`, `github_token`, `ca_bundle_path`, `artifact_name`
-
-Input/output ordering in this README follows the same logical group order used in `action.yml`, runtime contracts, reusable workflows, and contract docs.
-
-Default mode is `execution_mode: run_playbook`, which skips install/upgrade and uses runner Ansible. Use `install_or_upgrade_ansible` when you want package management only, and `run_ad_hoc_command` for non-playbook operations.
 
 ## Developer Commands
 

@@ -1,5 +1,5 @@
-name: Ansible Playbook Action Runner
-description: Run Ansible playbooks with rich GitHub summaries and structured outputs
+name: ansible-action
+description: GitHub Action for Ansible Install, Upgrade, Playbook Run and more
 
 author: VatsalJagani
 

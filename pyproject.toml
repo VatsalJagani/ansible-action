@@ -3,9 +3,9 @@ requires = ["setuptools>=68", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "github-action-ansible-runner"
+name = "ansible-action"
 version = "0.1.0"
-description = "Python GitHub Action runner for generic Ansible automation"
+description = "Python GitHub Action for Ansible automation"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
