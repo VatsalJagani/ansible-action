@@ -39,7 +39,37 @@ def test_github_client_fallback_output_file(
     client = GitHubClient()
     client.set_output("status", "success")
 
-    assert output_file.read_text(encoding="utf-8") == "status=success\n"
+    content = output_file.read_text(encoding="utf-8")
+    # Delimiter-based format: name<<DELIM\nvalue\nDELIM\n
+    lines = content.splitlines()
+    assert len(lines) == 3
+    assert lines[0].startswith("status<<")
+    delimiter = lines[0][len("status<<"):]
+    assert lines[1] == "success"
+    assert lines[2] == delimiter
+
+
+def test_github_client_fallback_output_file_multiline(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    output_file = tmp_path / "github_output.txt"
+    monkeypatch.setenv("GITHUB_OUTPUT", str(output_file))
+    monkeypatch.setattr(gh_module, "toolkit_core", None)
+
+    client = GitHubClient()
+    client.set_output("failure_reason", "line one\nline two\nline three")
+
+    content = output_file.read_text(encoding="utf-8")
+    lines = content.splitlines()
+    # name<<DELIM, line one, line two, line three, DELIM
+    assert len(lines) == 5
+    assert lines[0].startswith("failure_reason<<")
+    delimiter = lines[0][len("failure_reason<<"):]
+    assert lines[1] == "line one"
+    assert lines[2] == "line two"
+    assert lines[3] == "line three"
+    assert lines[4] == delimiter
 
 
 def test_github_client_writes_step_summary(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
