@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 from pathlib import Path
 
 import pytest
@@ -126,3 +127,53 @@ def test_main_configuration_error_sets_outputs(
     assert fake_gh.outputs["status"] == "failure"
     assert fake_gh.outputs["failure_category"] == "configuration"
     assert "bad input" in fake_gh.outputs["failure_reason"]
+
+
+def test_main_configuration_error_creates_recap_json(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """Ensure recap JSON is always written even when an ActionInputError is raised."""
+    fake_gh = _FakeGitHubClient()
+
+    monkeypatch.setenv("RUNNER_TEMP", str(tmp_path))
+    monkeypatch.setattr(main_module, "GitHubClient", lambda: fake_gh)
+
+    def _raise_input_error() -> ActionInputs:
+        raise ActionInputError("bad input")
+
+    monkeypatch.setattr(main_module, "parse_inputs", _raise_input_error)
+    monkeypatch.setattr(main_module, "cleanup_vault_file", lambda *_: None)
+
+    main_module.main()
+
+    recap_json_path = Path(fake_gh.outputs["play_recap_json"])
+    assert recap_json_path.exists(), "recap JSON must exist even on configuration error"
+    payload = json.loads(recap_json_path.read_text())
+    assert payload["failed"] == 0
+    assert payload["failure_category"] == "configuration"
+
+
+def test_main_unexpected_error_creates_recap_json(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """Ensure recap JSON is always written even when an unexpected exception is raised."""
+    fake_gh = _FakeGitHubClient()
+
+    monkeypatch.setenv("RUNNER_TEMP", str(tmp_path))
+    monkeypatch.setattr(main_module, "GitHubClient", lambda: fake_gh)
+
+    def _raise_runtime_error() -> ActionInputs:
+        raise RuntimeError("unexpected boom")
+
+    monkeypatch.setattr(main_module, "parse_inputs", _raise_runtime_error)
+    monkeypatch.setattr(main_module, "cleanup_vault_file", lambda *_: None)
+
+    main_module.main()
+
+    recap_json_path = Path(fake_gh.outputs["play_recap_json"])
+    assert recap_json_path.exists(), "recap JSON must exist even on unexpected error"
+    payload = json.loads(recap_json_path.read_text())
+    assert payload["failed"] == 0
+    assert payload["failure_category"] == "runtime"
