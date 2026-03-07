@@ -21,6 +21,7 @@ def _set_required(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_parse_inputs_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
     _set_required(monkeypatch)
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "push")
     parsed = parse_inputs()
     assert parsed.automation_repo == "org/env-repo"
     assert parsed.automation_ref == "main"
@@ -114,6 +115,7 @@ def test_parse_inputs_run_playbook_rejects_ad_hoc_fields(monkeypatch: pytest.Mon
 
 def test_parse_inputs_common_ansible_options(monkeypatch: pytest.MonkeyPatch) -> None:
     _set_required(monkeypatch)
+    monkeypatch.setenv("GITHUB_EVENT_NAME", "push")
     monkeypatch.setenv("INPUT_DIFF_MODE", "true")
     monkeypatch.setenv("INPUT_BECOME", "true")
     monkeypatch.setenv("INPUT_BECOME_USER", "root")
