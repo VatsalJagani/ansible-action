@@ -1,0 +1,206 @@
+name: Reusable - Run Ansible Playbook
+
+on:
+  workflow_call:
+    inputs:
+      execution_mode:
+        required: false
+        default: run_playbook
+        type: string
+      working_directory:
+        required: false
+        default: .
+        type: string
+      ansible_version:
+        required: false
+        default: latest
+        type: string
+      ansible_install_type:
+        required: false
+        default: core
+        type: string
+      python_version:
+        required: false
+        default: '3.11'
+        type: string
+      automation_repo:
+        required: false
+        default: ''
+        type: string
+      automation_ref:
+        required: false
+        default: ''
+        type: string
+      inventory_repo:
+        required: false
+        default: ''
+        type: string
+      inventory_ref:
+        required: false
+        default: ''
+        type: string
+      playbook_path:
+        required: false
+        default: ''
+        type: string
+      inventory_path:
+        required: false
+        default: ''
+        type: string
+      host_pattern:
+        required: false
+        default: ''
+        type: string
+      ad_hoc_module:
+        required: false
+        default: ''
+        type: string
+      ad_hoc_module_args:
+        required: false
+        default: ''
+        type: string
+      check_mode:
+        required: false
+        default: false
+        type: boolean
+      enforce_check_mode_on_pr:
+        required: false
+        default: true
+        type: boolean
+      tags:
+        required: false
+        default: ''
+        type: string
+      skip_tags:
+        required: false
+        default: ''
+        type: string
+      extra_vars:
+        required: false
+        default: ''
+        type: string
+      extra_vars_file:
+        required: false
+        default: ''
+        type: string
+      diff_mode:
+        required: false
+        default: false
+        type: boolean
+      become:
+        required: false
+        default: false
+        type: boolean
+      become_user:
+        required: false
+        default: ''
+        type: string
+      forks:
+        required: false
+        default: '5'
+        type: string
+      timeout:
+        required: false
+        default: '10'
+        type: string
+      start_at_task:
+        required: false
+        default: ''
+        type: string
+      ansible_config_path:
+        required: false
+        default: ''
+        type: string
+      ca_bundle_path:
+        required: false
+        default: ''
+        type: string
+      artifact_name:
+        required: false
+        default: ansible-run-artifacts
+        type: string
+      verbosity:
+        required: false
+        default: '0'
+        type: string
+    secrets:
+      github_token:
+        required: false
+      automation_token:
+        required: false
+      inventory_token:
+        required: false
+      ansible_vault_password:
+        required: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve defaults
+        id: defaults
+        shell: bash
+        run: |
+          if [ -z "${{ inputs.automation_repo }}" ]; then
+            echo "automation_repo=${GITHUB_REPOSITORY}" >> "$GITHUB_OUTPUT"
+          else
+            echo "automation_repo=${{ inputs.automation_repo }}" >> "$GITHUB_OUTPUT"
+          fi
+          if [ -z "${{ inputs.automation_ref }}" ]; then
+            echo "automation_ref=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          else
+            echo "automation_ref=${{ inputs.automation_ref }}" >> "$GITHUB_OUTPUT"
+          fi
+          if [ -z "${{ inputs.inventory_repo }}" ]; then
+            echo "inventory_repo=${GITHUB_REPOSITORY}" >> "$GITHUB_OUTPUT"
+          else
+            echo "inventory_repo=${{ inputs.inventory_repo }}" >> "$GITHUB_OUTPUT"
+          fi
+          if [ -z "${{ inputs.inventory_ref }}" ]; then
+            echo "inventory_ref=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          else
+            echo "inventory_ref=${{ inputs.inventory_ref }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run action
+        uses: ./
+        with:
+          execution_mode: ${{ inputs.execution_mode }}
+          working_directory: ${{ inputs.working_directory }}
+          ansible_version: ${{ inputs.ansible_version }}
+          ansible_install_type: ${{ inputs.ansible_install_type }}
+          python_version: ${{ inputs.python_version }}
+          automation_repo: ${{ steps.defaults.outputs.automation_repo }}
+          automation_ref: ${{ steps.defaults.outputs.automation_ref }}
+          automation_token: ${{ secrets.automation_token }}
+          inventory_repo: ${{ steps.defaults.outputs.inventory_repo }}
+          inventory_ref: ${{ steps.defaults.outputs.inventory_ref }}
+          inventory_token: ${{ secrets.inventory_token }}
+          playbook_path: ${{ inputs.playbook_path }}
+          inventory_path: ${{ inputs.inventory_path }}
+          host_pattern: ${{ inputs.host_pattern }}
+          ad_hoc_module: ${{ inputs.ad_hoc_module }}
+          ad_hoc_module_args: ${{ inputs.ad_hoc_module_args }}
+          check_mode: ${{ inputs.check_mode }}
+          enforce_check_mode_on_pr: ${{ inputs.enforce_check_mode_on_pr }}
+          tags: ${{ inputs.tags }}
+          skip_tags: ${{ inputs.skip_tags }}
+          verbosity: ${{ inputs.verbosity }}
+          extra_vars: ${{ inputs.extra_vars }}
+          extra_vars_file: ${{ inputs.extra_vars_file }}
+          diff_mode: ${{ inputs.diff_mode }}
+          become: ${{ inputs.become }}
+          become_user: ${{ inputs.become_user }}
+          forks: ${{ inputs.forks }}
+          timeout: ${{ inputs.timeout }}
+          start_at_task: ${{ inputs.start_at_task }}
+          ansible_config_path: ${{ inputs.ansible_config_path }}
+          ca_bundle_path: ${{ inputs.ca_bundle_path }}
+          artifact_name: ${{ inputs.artifact_name }}
+          vault_password_secret_env: ANSIBLE_VAULT_PASSWORD
+          github_token: ${{ secrets.github_token }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ANSIBLE_VAULT_PASSWORD: ${{ secrets.ansible_vault_password }}

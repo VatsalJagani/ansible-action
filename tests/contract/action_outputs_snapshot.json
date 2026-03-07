@@ -1,0 +1,28 @@
+{
+  "outputs": [
+    "status",
+    "exit_code",
+    "changed",
+    "failed",
+    "unreachable",
+    "ok",
+    "skipped",
+    "rescued",
+    "ignored",
+    "play_recap_json",
+    "summary_path",
+    "log_path",
+    "automation_repo_resolved_ref",
+    "inventory_repo_resolved_ref",
+    "automation_fetch_attempts",
+    "automation_fetch_retries",
+    "automation_fetch_elapsed_ms",
+    "inventory_fetch_attempts",
+    "inventory_fetch_retries",
+    "inventory_fetch_elapsed_ms",
+    "failure_category",
+    "failure_reason",
+    "failure_hint",
+    "first_failed_task"
+  ]
+}
