@@ -78,7 +78,7 @@ inputs:
   verbosity:
     description: Verbosity level 0..4
     required: false
-    default: '1'
+    default: '0'
   extra_vars:
     description: Extra vars YAML/JSON or key=value list
     required: false

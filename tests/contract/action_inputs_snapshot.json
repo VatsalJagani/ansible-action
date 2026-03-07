@@ -47,7 +47,7 @@
     "inventory_ref": "",
     "check_mode": "false",
     "enforce_check_mode_on_pr": "true",
-    "verbosity": "1",
+    "verbosity": "0",
     "diff_mode": "false",
     "become": "false",
     "forks": "5",

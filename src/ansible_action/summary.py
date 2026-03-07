@@ -1,11 +1,26 @@
 from __future__ import annotations
 
+import re
 from dataclasses import asdict
 from pathlib import Path
 
 from .failure_analysis import FailureAnalysis
 from .inputs import ActionInputs
 from .recap_parser import Recap
+
+SENSITIVE_KEYWORD_PATTERN = (
+    r"(?:password|passwd|passphrase|secret|token|api[_-]?key|access[_-]?key|"
+    r"secret[_-]?key|private[_-]?key|client[_-]?secret|vault[_-]?password)"
+)
+
+SENSITIVE_ASSIGNMENT_PATTERN = re.compile(
+    rf"(?i)(?P<key>\b[A-Za-z0-9_.-]*{SENSITIVE_KEYWORD_PATTERN}[A-Za-z0-9_.-]*\b\s*[:=]\s*)"
+    r"(?P<value>(?:\"[^\"]*\"|'[^']*'|[^\s,;]+))"
+)
+
+
+def _redact_sensitive_assignments(value: str) -> str:
+    return SENSITIVE_ASSIGNMENT_PATTERN.sub(r"\g<key>***", value)
 
 
 def _safe_inputs_snapshot(inputs: ActionInputs) -> dict[str, str]:
@@ -14,7 +29,11 @@ def _safe_inputs_snapshot(inputs: ActionInputs) -> dict[str, str]:
     for field in sensitive_fields:
         if data.get(field):
             data[field] = "***"
-    return {key: str(value) for key, value in data.items() if value is not None}
+    return {
+        key: _redact_sensitive_assignments(str(value))
+        for key, value in data.items()
+        if value is not None
+    }
 
 
 def build_summary(
@@ -102,7 +121,7 @@ def build_summary(
         "",
         "### Execution",
         "",
-        f"- **Command:** `{command_string}`",
+        f"- **Command:** `{_redact_sensitive_assignments(command_string)}`",
         f"- **Raw log path:** `{log_path}`",
         f"- **Recap JSON path:** `{recap_json_path}`",
         "",

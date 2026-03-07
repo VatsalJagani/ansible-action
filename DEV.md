@@ -41,14 +41,10 @@ pyproject.toml
 - P2: interface freeze/deprecations, compatibility matrix, contract tests, migration notes.
 - Special logging from Ansible playbook: document patterns, examples, and summary integration.
 
-## Open Questions
+## Resolved Decisions (2026-03-07)
 
-1. Should Ansible version installation fail hard or fall back to `latest`?
-2. Keep default verbosity at `1` or lower to `0` for quieter logs?
-3. Artifact retention target (14 vs 30 days)?
-4. Should reusable workflow be the default entry point for user repos?
-5. Is sparse checkout needed for large inventory repos in v0.x?
-6. What exact sensitive key patterns should be redacted in summaries?
-7. Should parser emit partial outputs when ansible exits early, or fail output generation?
-8. Should proxy/CA guidance remain env-var-only or grow explicit inputs?
-9. Preferred release cadence during v0.x hardening?
+1. Reusable workflow is optional for user repositories and remains documented as an available pattern.
+2. Verbosity default follows Ansible default behavior (`0` in action inputs, no extra `-v`).
+3. Summary redaction includes sensitive key-pattern assignments (for example `password`, `token`, `api_key`, `secret`).
+4. Parser behavior keeps emitting partial recap outputs when Ansible exits early.
+5. Sparse checkout is not required for v0.x.

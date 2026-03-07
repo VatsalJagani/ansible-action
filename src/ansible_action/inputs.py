@@ -120,7 +120,7 @@ def _read_int(name: str, default: int) -> int:
 
 
 def parse_inputs() -> ActionInputs:
-    verbosity = _read_int("verbosity", 1)
+    verbosity = _read_int("verbosity", 0)
     if verbosity < 0 or verbosity > 4:
         raise ActionInputError("verbosity must be between 0 and 4")
 

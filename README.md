@@ -93,7 +93,7 @@ This action is an open-source Ansible runner for CI/CD pipelines. It focuses on 
 | `enforce_check_mode_on_pr` | No | `true` | If true, PR runs fail when `check_mode` is false. |
 | `tags` | No | - | Comma-separated tags for `--tags`. |
 | `skip_tags` | No | - | Comma-separated tags for `--skip-tags`. |
-| `verbosity` | No | `1` | 0..4 mapped to `-v` options. |
+| `verbosity` | No | `0` | 0..4 mapped to `-v` options (`0` keeps Ansible default quietness). |
 | `extra_vars` | No | - | Extra vars YAML/JSON or `key=value` pairs. |
 | `extra_vars_file` | No | - | Extra vars file path from inventory repo. |
 | `diff_mode` | No | `false` | Run with `--diff`. |
@@ -243,7 +243,9 @@ jobs:
           ANSIBLE_VAULT_PASSWORD: ${{ secrets.ANSIBLE_VAULT_PASSWORD }}
 ```
 
-## Generic Custom Token Example (Private Cross-Repo Access)
+## Reusable Workflow Example (Optional)
+
+You can call the reusable workflow if you prefer workflow composition over calling the action directly.
 
 ```yaml
 name: Ansible Deploy with PAT
@@ -253,28 +255,22 @@ on:
 
 jobs:
   run-playbook:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Run Ansible automation
-        uses: your-org/github-action-ansible-runner@v0
-        with:
-          automation_repo: your-org/ansible-automation
-          automation_ref: main
-          automation_token: ${{ secrets.ANSIBLE_AUTOMATION_REPO_TOKEN }}
-          inventory_repo: my-org/ansible-env-config
-          inventory_ref: main
-          inventory_token: ${{ secrets.ANSIBLE_ENV_REPO_TOKEN }}
-          playbook_path: playbooks/deploy.yml
-          inventory_path: inventory/prod/hosts.yml
-          check_mode: false
-          host_pattern: "web"
-          verbosity: "2"
-          vault_password_secret_env: ANSIBLE_VAULT_PASSWORD
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          ANSIBLE_VAULT_PASSWORD: ${{ secrets.ANSIBLE_VAULT_PASSWORD }}
+    uses: your-org/github-action-ansible-runner/.github/workflows/reusable-run-playbook.yml@v0
+    with:
+      automation_repo: your-org/ansible-automation
+      automation_ref: main
+      inventory_repo: my-org/ansible-env-config
+      inventory_ref: main
+      playbook_path: playbooks/deploy.yml
+      inventory_path: inventory/prod/hosts.yml
+      check_mode: false
+      host_pattern: "web"
+      verbosity: "2"
+    secrets:
+      github_token: ${{ secrets.GITHUB_TOKEN }}
+      automation_token: ${{ secrets.ANSIBLE_AUTOMATION_REPO_TOKEN }}
+      inventory_token: ${{ secrets.ANSIBLE_ENV_REPO_TOKEN }}
+      ansible_vault_password: ${{ secrets.ANSIBLE_VAULT_PASSWORD }}
 ```
 
 ## Splunk-Specific Example

@@ -29,7 +29,7 @@ def test_parse_inputs_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
     assert parsed.ansible_version == "latest"
     assert parsed.inventory_repo == "org/env-repo"
     assert parsed.inventory_ref == "main"
-    assert parsed.verbosity == 1
+    assert parsed.verbosity == 0
     assert parsed.forks == 5
     assert parsed.timeout == 10
 
