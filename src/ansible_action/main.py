@@ -259,6 +259,24 @@ def main() -> int:
         gh.write_step_summary(summary_path.read_text(encoding="utf-8"))
     finally:
         cleanup_vault_file(vault_context)
+        if not recap_json_path.exists():
+            _write_json(
+                recap_json_path,
+                {
+                    "ok": 0,
+                    "changed": 0,
+                    "unreachable": 0,
+                    "failed": 0,
+                    "skipped": 0,
+                    "rescued": 0,
+                    "ignored": 0,
+                    "hosts": {},
+                    "failure_category": outputs.get("failure_category", ""),
+                    "failure_reason": outputs.get("failure_reason", ""),
+                    "failure_hint": outputs.get("failure_hint", ""),
+                    "first_failed_task": outputs.get("first_failed_task") or None,
+                },
+            )
         for key, value in outputs.items():
             gh.set_output(key, value)
         _write_json(run_dir / "outputs.json", outputs)
