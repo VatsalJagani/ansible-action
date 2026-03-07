@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+- Enhanced GitHub Step Summary output with emoji-rich section headings and recap/host/fetch table labels for better readability.
+- Added status and failure-category visual badges in summaries, including fallback configuration/runtime error summaries.
+
 ## [0.1.0] - 2026-03-06
 
 ### Added

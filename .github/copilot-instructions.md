@@ -27,6 +27,7 @@
 - If you change any input/output in `action.yml`, update runtime contract constants and run snapshot updater.
 - If you change action inputs related to execution behavior, also update `.github/workflows/reusable-run-playbook.yml` so the reusable workflow stays aligned with `action.yml`.
 - Keep action inputs and outputs in stable logical groups and order across all relevant files (`action.yml`, runtime input/output contracts in `src/`, reusable workflows, docs, README, tests/snapshots). Do not reorder casually.
+- Always update `CHANGELOG.md` when changes affect user-visible behavior, UX, action defaults, outputs, or documentation-driven usage expectations.
 - Never remove or rename v1-bound contract fields without explicit migration/deprecation plan.
 - Keep secrets masked; never log tokens/vault passwords.
 - Keep changes minimal and scoped; avoid unrelated refactors.
@@ -55,4 +56,5 @@ Initial setup (once per environment):
 - [ ] Unit/contract tests updated.
 - [ ] `make verify` passes.
 - [ ] README/docs updated if user-facing behavior changed.
+- [ ] `CHANGELOG.md` updated for user-facing behavior changes.
 - [ ] No secret leakage in logs or summaries.

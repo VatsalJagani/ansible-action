@@ -234,9 +234,11 @@ def main() -> int:
         )
         outputs["failure_category"] = "configuration"
         summary_path.write_text(
-            "## Ansible Action Summary\n\n"
-            "- **Status:** Failure\n"
-            "- **Category:** configuration\n"
+            "## 📘 Ansible Action Summary\n\n"
+            "![Status: Failure](https://img.shields.io/badge/Status-Failure-red) "
+            "![Category: configuration](https://img.shields.io/badge/Category-configuration-orange)\n\n"
+            "- **Status:** ❌ Failure\n"
+            "- **Category:** `configuration`\n"
             f"- **Error:** {exc}\n",
             encoding="utf-8",
         )
@@ -250,9 +252,11 @@ def main() -> int:
         )
         outputs["failure_category"] = "runtime"
         summary_path.write_text(
-            "## Ansible Action Summary\n\n"
-            "- **Status:** Failure\n"
-            "- **Category:** runtime\n"
+            "## 📘 Ansible Action Summary\n\n"
+            "![Status: Failure](https://img.shields.io/badge/Status-Failure-red) "
+            "![Category: runtime](https://img.shields.io/badge/Category-runtime-red)\n\n"
+            "- **Status:** ❌ Failure\n"
+            "- **Category:** `runtime`\n"
             f"- **Error:** {exc}\n",
             encoding="utf-8",
         )

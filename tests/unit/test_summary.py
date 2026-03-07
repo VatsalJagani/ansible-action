@@ -71,7 +71,7 @@ def test_summary_contains_core_fields() -> None:
     )
 
     assert "Ansible Action Summary" in output
-    assert "Status:** Success" in output
+    assert "Status:** ✅ Success" in output
     assert "changed" in output
     assert "Repository Fetch Observability" in output
     assert "Failure Analysis" in output

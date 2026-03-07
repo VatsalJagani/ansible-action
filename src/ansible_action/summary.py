@@ -23,6 +23,35 @@ def _redact_sensitive_assignments(value: str) -> str:
     return SENSITIVE_ASSIGNMENT_PATTERN.sub(r"\g<key>***", value)
 
 
+def _badge(label: str, message: str, color: str) -> str:
+    normalized_message = message.replace("-", "--").replace(" ", "%20")
+    normalized_label = label.replace("-", "--").replace(" ", "%20")
+    return (
+        f"![{label}: {message}]"
+        f"(https://img.shields.io/badge/{normalized_label}-{normalized_message}-{color})"
+    )
+
+
+def _status_present(exit_code: int) -> tuple[str, str]:
+    if exit_code == 0:
+        return "✅ Success", _badge("Status", "Success", "brightgreen")
+    return "❌ Failure", _badge("Status", "Failure", "red")
+
+
+def _category_color(category: str) -> str:
+    mapping = {
+        "none": "brightgreen",
+        "configuration": "orange",
+        "authentication": "red",
+        "connectivity": "orange",
+        "syntax": "yellow",
+        "dependency": "yellow",
+        "timeout": "orange",
+        "runtime": "red",
+    }
+    return mapping.get(category.lower(), "blue")
+
+
 def _safe_inputs_snapshot(inputs: ActionInputs) -> dict[str, str]:
     data = asdict(inputs)
     sensitive_fields = {"automation_token", "inventory_token", "github_token"}
@@ -54,31 +83,38 @@ def build_summary(
     log_path: Path,
     recap_json_path: Path,
 ) -> str:
-    status = "Success" if exit_code == 0 else "Failure"
+    status_label, status_badge = _status_present(exit_code)
     safe_inputs = _safe_inputs_snapshot(inputs)
+    category_badge = _badge(
+        "Category",
+        failure_analysis.category,
+        _category_color(failure_analysis.category),
+    )
 
     lines = [
-        "## Ansible Action Summary",
+        "## 📘 Ansible Action Summary",
         "",
-        f"- **Status:** {status}",
-        f"- **Exit code:** {exit_code}",
-        f"- **Execution mode:** {inputs.execution_mode}",
-        f"- **Ansible:** {ansible_version_line}",
+        f"{status_badge} {category_badge}",
+        "",
+        f"- **Status:** {status_label}",
+        f"- **Exit code:** `{exit_code}`",
+        f"- **Execution mode:** `{inputs.execution_mode}`",
+        f"- **Ansible:** `{ansible_version_line}`",
         f"- **Automation ref (resolved):** `{automation_sha}`",
         f"- **Inventory ref (resolved):** `{inventory_sha}`",
         "",
-        "### Play Recap Totals",
+        "### 📊 Play Recap Totals",
         "",
-        "| ok | changed | unreachable | failed | skipped | rescued | ignored |",
+        "| ✅ ok | 🔄 changed | 🚫 unreachable | ❌ failed | ⏭️ skipped | 🛟 rescued | 🙈 ignored |",
         "|---:|---:|---:|---:|---:|---:|---:|",
         (
             f"| {recap.ok} | {recap.changed} | {recap.unreachable} | {recap.failed} "
             f"| {recap.skipped} | {recap.rescued} | {recap.ignored} |"
         ),
         "",
-        "### Repository Fetch Observability",
+        "### 📦 Repository Fetch Observability",
         "",
-        "| repo | attempts | retries | elapsed_ms |",
+        "| repo | 🔁 attempts | ♻️ retries | ⏱️ elapsed_ms |",
         "|---|---:|---:|---:|",
         (
             f"| automation | {automation_fetch_attempts} | {automation_fetch_retries} | "
@@ -89,20 +125,23 @@ def build_summary(
             f"{inventory_fetch_elapsed_ms} |"
         ),
         "",
-        "### Failure Analysis",
+        "### 🩺 Failure Analysis",
         "",
-        f"- **Category:** {failure_analysis.category}",
+        f"- **Category:** `{failure_analysis.category}` {category_badge}",
         f"- **Reason:** {failure_analysis.reason}",
         f"- **Hint:** {failure_analysis.hint}",
         (
-            f"- **First failed task:** {failure_analysis.first_failed_task}"
+            f"- **First failed task:** ⚠️ {failure_analysis.first_failed_task}"
             if failure_analysis.first_failed_task
             else "- **First failed task:** n/a"
         ),
         "",
-        "### Hosts",
+        "### 🖥️ Hosts",
         "",
-        "| host | ok | changed | unreachable | failed | skipped | rescued | ignored |",
+        (
+            "| host | ok ✅ | changed 🔄 | unreach 🚫 | failed ❌ | "
+            "skipped ⏭️ | rescued 🛟 | ignored 🙈 |"
+        ),
         "|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
 
@@ -119,13 +158,13 @@ def build_summary(
 
     lines.extend([
         "",
-        "### Execution",
+        "### ▶️ Execution",
         "",
         f"- **Command:** `{_redact_sensitive_assignments(command_string)}`",
         f"- **Raw log path:** `{log_path}`",
         f"- **Recap JSON path:** `{recap_json_path}`",
         "",
-        "### Inputs Snapshot",
+        "### ⚙️ Inputs Snapshot",
         "",
     ])
 
