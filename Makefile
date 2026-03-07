@@ -1,4 +1,4 @@
-PYTHON ?= .venv/bin/python
+PYTHON ?= python3
 COVERAGE_MIN ?= 80
 
 .PHONY: install lint type test coverage verify update-snapshots verify-snapshots
