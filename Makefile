@@ -17,7 +17,8 @@ test:
 	$(PYTHON) -m pytest -q
 
 coverage:
-	$(PYTHON) -m pytest --cov=src/ansible_action --cov-report=term-missing --cov-fail-under=$(COVERAGE_MIN) -q
+	mkdir -p junit
+	$(PYTHON) -m pytest --cov=src/ansible_action --cov-report=term-missing --cov-report=xml:junit/coverage.xml --cov-fail-under=$(COVERAGE_MIN) --junitxml=junit/test-results.xml -q
 
 verify: lint type coverage
 

@@ -55,6 +55,13 @@ This action is an open-source Ansible runner for CI/CD pipelines. It focuses on 
    - JSON artifacts.
    - Important outputs as action output variables.
 
+## Usage Notes
+
+- GitHub workflow inputs are static; keep optional fields in the UI and let this action's runtime validation enforce mode-specific requirements. A `workflow_dispatch` choice for `execution_mode` keeps the form tidy.
+- Default package install uses `ansible_install_type: core` and `ansible_version: latest`; switch `ansible_install_type` to `full` when you need the meta `ansible` package or pin `ansible_version` to a specific release.
+- Automation and inventory repo/ref inputs default to the current workflow repository and ref, so most single-repo playbook runs only need to set playbook and inventory paths.
+- Playbook runs map to `ansible-playbook -i <inventory_path> <playbook_path>`, and ad-hoc runs map to `ansible <host_pattern> -i <inventory_path> -m <module> [-a <module_args>]` plus selected options.
+
 ### Security Defaults
 - Linux-only runners for v0.x/v1 baseline.
 - Allow both `GITHUB_TOKEN` (default internal access) and optional user-provided token.
@@ -71,11 +78,11 @@ This action is an open-source Ansible runner for CI/CD pipelines. It focuses on 
 | `ansible_version` | No | `latest` | Selected package version (`latest` or explicit version), used by install mode. |
 | `ansible_install_type` | No | `core` | Package flavor to install: `core` (`ansible-core`) or `full` (`ansible`). |
 | `python_version` | No | `3.11` | Python version for runtime setup. |
-| `automation_repo` | No | runtime default: `${{ github.repository }}` | Owner/repo containing Ansible roles and playbooks. |
-| `automation_ref` | No | runtime default: `${{ github.ref_name }}` | Git ref for automation repo. |
+| `automation_repo` | No | - | Owner/repo containing Ansible roles and playbooks (defaults to workflow repository when omitted). |
+| `automation_ref` | No | - | Git ref for automation repo (defaults to workflow ref when omitted). |
 | `automation_token` | No | - | Optional token for automation repo checkout. Falls back to `github_token`/`GITHUB_TOKEN`. |
-| `inventory_repo` | No | runtime default: `${{ github.repository }}` | Owner/repo for inventory and environment vars. |
-| `inventory_ref` | No | runtime default: `${{ github.ref_name }}` | Git ref for inventory repo. |
+| `inventory_repo` | No | - | Owner/repo for inventory and environment vars (defaults to workflow repository when omitted). |
+| `inventory_ref` | No | - | Git ref for inventory repo (defaults to workflow ref when omitted). |
 | `inventory_token` | No | - | Optional token for inventory repo checkout. Falls back to `github_token`/`GITHUB_TOKEN`. |
 | `playbook_path` | No | - | Path to the playbook inside automation repo; required for `execution_mode=run_playbook`. |
 | `inventory_path` | No | - | Inventory path inside inventory repo; required for `run_playbook` and `run_ad_hoc_command`. |
@@ -118,30 +125,30 @@ This action is an open-source Ansible runner for CI/CD pipelines. It focuses on 
 
 | Output | Description |
 |---|---|
-| `status` | `success` or `failure`. |
-| `exit_code` | Process exit code from `ansible-playbook`. |
-| `changed` | Number of changed hosts/tasks from recap. |
-| `failed` | Number of failed hosts/tasks from recap. |
-| `unreachable` | Number of unreachable hosts from recap. |
-| `ok` | Number of ok hosts/tasks from recap. |
-| `skipped` | Number of skipped hosts/tasks from recap. |
-| `rescued` | Number of rescued hosts/tasks from recap. |
-| `ignored` | Number of ignored hosts/tasks from recap. |
-| `play_recap_json` | Path to generated JSON recap file. |
-| `summary_path` | Path to generated markdown summary file. |
-| `log_path` | Path to raw ansible log file. |
-| `automation_repo_resolved_ref` | Final resolved automation ref/sha. |
-| `inventory_repo_resolved_ref` | Final resolved inventory ref/sha. |
-| `automation_fetch_attempts` | Total git command attempts used during automation repo fetch. |
-| `automation_fetch_retries` | Total retries consumed during automation repo fetch. |
-| `automation_fetch_elapsed_ms` | Elapsed milliseconds for automation repo fetch operations. |
-| `inventory_fetch_attempts` | Total git command attempts used during inventory repo fetch. |
-| `inventory_fetch_retries` | Total retries consumed during inventory repo fetch. |
-| `inventory_fetch_elapsed_ms` | Elapsed milliseconds for inventory repo fetch operations. |
-| `failure_category` | `none` on success, otherwise classified category (`configuration`, `connectivity`, `authentication`, `syntax`, `dependency`, `timeout`, `execution`, `runtime`). |
-| `failure_reason` | Short failure reason summary. |
-| `failure_hint` | Suggested remediation hint. |
-| `first_failed_task` | First failed Ansible task name when detectable. |
+| `status` | success or failure |
+| `exit_code` | ansible-playbook process exit code |
+| `changed` | changed total from play recap |
+| `failed` | failed total from play recap |
+| `unreachable` | unreachable total from play recap |
+| `ok` | ok total from play recap |
+| `skipped` | skipped total from play recap |
+| `rescued` | rescued total from play recap |
+| `ignored` | ignored total from play recap |
+| `play_recap_json` | path to recap json file |
+| `summary_path` | path to markdown summary file |
+| `log_path` | path to raw ansible log |
+| `automation_repo_resolved_ref` | resolved automation commit sha |
+| `inventory_repo_resolved_ref` | resolved inventory commit sha |
+| `automation_fetch_attempts` | total git command attempts used to fetch automation repository |
+| `automation_fetch_retries` | total retries consumed during automation repository fetch |
+| `automation_fetch_elapsed_ms` | elapsed milliseconds spent fetching automation repository |
+| `inventory_fetch_attempts` | total git command attempts used to fetch inventory repository |
+| `inventory_fetch_retries` | total retries consumed during inventory repository fetch |
+| `inventory_fetch_elapsed_ms` | elapsed milliseconds spent fetching inventory repository |
+| `failure_category` | classified failure category (none on success) |
+| `failure_reason` | failure reason summary |
+| `failure_hint` | remediation hint for failures |
+| `first_failed_task` | first failed ansible task when detectable |
 
 
 ## Common User Needs and Supported Inputs
@@ -194,13 +201,8 @@ This action is an open-source Ansible runner for CI/CD pipelines. It focuses on 
 - Use `release-please` for versioning and release notes.
 - Enforce backward compatibility for inputs/outputs from `v1.0.0` onward.
 
-## Documentation Map
-- Detailed plan: [docs/PROJECT_PLAN.md](docs/PROJECT_PLAN.md)
-- Action inputs/outputs contract: [docs/ACTION_CONTRACT.md](docs/ACTION_CONTRACT.md)
-- Ansible usage guide: [docs/ANSIBLE_USAGE.md](docs/ANSIBLE_USAGE.md)
-- Repo structure blueprint: [docs/REPO_STRUCTURE.md](docs/REPO_STRUCTURE.md)
-- Prioritized implementation backlog: [docs/IMPLEMENTATION_BACKLOG.md](docs/IMPLEMENTATION_BACKLOG.md)
-- Open decisions for next round: [docs/OPEN_QUESTIONS.md](docs/OPEN_QUESTIONS.md)
+## Developer Documentation
+- Maintainer notes, contract details, backlog, and open questions: [DEV.md](DEV.md)
 
 ## Generic Example (User Repository)
 
@@ -334,7 +336,7 @@ jobs:
 
 ## Inputs and Outputs
 
-Canonical contract is maintained in [docs/ACTION_CONTRACT.md](docs/ACTION_CONTRACT.md).
+Canonical contract is maintained in `action.yml` and enforced by contract snapshots; maintainer notes live in [DEV.md](DEV.md).
 
 High-value outputs for downstream jobs:
 - `status`, `exit_code`
