@@ -61,6 +61,134 @@ This action is an open-source Ansible runner for CI/CD pipelines. It focuses on 
 - Short-lived temp files for vault password; delete after run.
 - Support enterprise networking via standard proxy env (`HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY`) and optional CA bundle input.
 
+
+## Action Inputs
+
+| Input | Required | Default | Description |
+|---|---:|---|---|
+| `execution_mode` | No | `run_playbook` | Execution mode: `install_or_upgrade_ansible`, `run_playbook`, or `run_ad_hoc_command`. |
+| `working_directory` | No | `.` | Base working directory for execution. |
+| `ansible_version` | No | `latest` | Selected package version (`latest` or explicit version), used by install mode. |
+| `ansible_install_type` | No | `core` | Package flavor to install: `core` (`ansible-core`) or `full` (`ansible`). |
+| `python_version` | No | `3.11` | Python version for runtime setup. |
+| `automation_repo` | No | runtime default: `${{ github.repository }}` | Owner/repo containing Ansible roles and playbooks. |
+| `automation_ref` | No | runtime default: `${{ github.ref_name }}` | Git ref for automation repo. |
+| `automation_token` | No | - | Optional token for automation repo checkout. Falls back to `github_token`/`GITHUB_TOKEN`. |
+| `inventory_repo` | No | runtime default: `${{ github.repository }}` | Owner/repo for inventory and environment vars. |
+| `inventory_ref` | No | runtime default: `${{ github.ref_name }}` | Git ref for inventory repo. |
+| `inventory_token` | No | - | Optional token for inventory repo checkout. Falls back to `github_token`/`GITHUB_TOKEN`. |
+| `playbook_path` | No | - | Path to the playbook inside automation repo; required for `execution_mode=run_playbook`. |
+| `inventory_path` | No | - | Inventory path inside inventory repo; required for `run_playbook` and `run_ad_hoc_command`. |
+| `host_pattern` | No | - | Unified host targeting input: playbook mode uses it as `-l` and ad-hoc mode uses it as host pattern (required for `run_ad_hoc_command`). |
+| `ad_hoc_module` | No | - | Module name for ad-hoc mode (`shell`, `command`, `ping`, etc.). Defaults to `shell` at runtime. |
+| `ad_hoc_module_args` | No | - | Module arguments for ad-hoc mode (for example `uname -a`). |
+| `check_mode` | No | `false` | Run with `--check`. Recommended true for PR validation. |
+| `enforce_check_mode_on_pr` | No | `true` | If true, PR runs fail when `check_mode` is false. |
+| `tags` | No | - | Comma-separated tags for `--tags`. |
+| `skip_tags` | No | - | Comma-separated tags for `--skip-tags`. |
+| `verbosity` | No | `1` | 0..4 mapped to `-v` options. |
+| `extra_vars` | No | - | Extra vars YAML/JSON or `key=value` pairs. |
+| `extra_vars_file` | No | - | Extra vars file path from inventory repo. |
+| `diff_mode` | No | `false` | Run with `--diff`. |
+| `become` | No | `false` | Run with `--become`. |
+| `become_user` | No | - | User for `--become-user`. |
+| `forks` | No | `5` | Parallel forks (`--forks`). |
+| `timeout` | No | `10` | SSH timeout in seconds (`--timeout`). |
+| `start_at_task` | No | - | Start from task name (`--start-at-task`). |
+| `ansible_config_path` | No | - | Sets `ANSIBLE_CONFIG` for runtime execution. |
+| `vault_password_secret_env` | No | - | Env var name that holds vault password secret. |
+| `github_token` | No | - | Optional user-provided GitHub token; fallback is default `GITHUB_TOKEN`. |
+| `ca_bundle_path` | No | - | Optional CA bundle path for enterprise TLS. |
+| `artifact_name` | No | `ansible-run-artifacts` | Artifact bundle name for logs/JSON outputs. |
+
+
+## Conditional Input Dependencies
+
+- `execution_mode=install_or_upgrade_ansible`
+	- No playbook/ad-hoc inputs are required.
+- `execution_mode=run_playbook`
+	- Requires: `playbook_path`, `inventory_path`.
+	- Rejects: `ad_hoc_module`, `ad_hoc_module_args`.
+- `execution_mode=run_ad_hoc_command`
+	- Requires: `inventory_path`, `host_pattern`.
+	- Rejects: `playbook_path`, `start_at_task`, `tags`, `skip_tags`.
+
+
+## Action Output Variables
+
+| Output | Description |
+|---|---|
+| `status` | `success` or `failure`. |
+| `exit_code` | Process exit code from `ansible-playbook`. |
+| `changed` | Number of changed hosts/tasks from recap. |
+| `failed` | Number of failed hosts/tasks from recap. |
+| `unreachable` | Number of unreachable hosts from recap. |
+| `ok` | Number of ok hosts/tasks from recap. |
+| `skipped` | Number of skipped hosts/tasks from recap. |
+| `rescued` | Number of rescued hosts/tasks from recap. |
+| `ignored` | Number of ignored hosts/tasks from recap. |
+| `play_recap_json` | Path to generated JSON recap file. |
+| `summary_path` | Path to generated markdown summary file. |
+| `log_path` | Path to raw ansible log file. |
+| `automation_repo_resolved_ref` | Final resolved automation ref/sha. |
+| `inventory_repo_resolved_ref` | Final resolved inventory ref/sha. |
+| `automation_fetch_attempts` | Total git command attempts used during automation repo fetch. |
+| `automation_fetch_retries` | Total retries consumed during automation repo fetch. |
+| `automation_fetch_elapsed_ms` | Elapsed milliseconds for automation repo fetch operations. |
+| `inventory_fetch_attempts` | Total git command attempts used during inventory repo fetch. |
+| `inventory_fetch_retries` | Total retries consumed during inventory repo fetch. |
+| `inventory_fetch_elapsed_ms` | Elapsed milliseconds for inventory repo fetch operations. |
+| `failure_category` | `none` on success, otherwise classified category (`configuration`, `connectivity`, `authentication`, `syntax`, `dependency`, `timeout`, `execution`, `runtime`). |
+| `failure_reason` | Short failure reason summary. |
+| `failure_hint` | Suggested remediation hint. |
+| `first_failed_task` | First failed Ansible task name when detectable. |
+
+
+## Common User Needs and Supported Inputs
+
+| User Need | Ansible CLI | Action Input |
+|---|---|---|
+| Run playbook against specific inventory | `-i inventory/hosts.yml` | `execution_mode=run_playbook` + `inventory_path` |
+| Limit/target hosts | `-l web` or ad-hoc host selector | `host_pattern` |
+| Run only selected tags | `--tags deploy` | `tags` |
+| Skip specific tags | `--skip-tags dangerous` | `skip_tags` |
+| Preview changes | `--check` | `check_mode` |
+| Show config diffs | `--diff` | `diff_mode` |
+| Run with sudo/become | `--become` | `become` |
+| Become explicit user | `--become-user root` | `become_user` |
+| Increase parallelism | `--forks 20` | `forks` |
+| Tune SSH timeout | `--timeout 45` | `timeout` |
+| Resume from a task | `--start-at-task "Configure app"` | `start_at_task` |
+| Pass inline vars | `-e key=value` | `extra_vars` |
+| Pass vars file | `-e @vars.yml` | `extra_vars_file` |
+| Use custom ansible config | `ANSIBLE_CONFIG=/path/ansible.cfg` | `ansible_config_path` |
+| Use vault password file | `--vault-password-file ...` | `vault_password_secret_env` |
+| Install/upgrade Ansible only | `pip install ...` | `execution_mode: install_or_upgrade_ansible` |
+| Run playbook only (skip install) | `ansible-playbook ...` | `execution_mode: run_playbook` |
+| Run ad-hoc command | `ansible all -m shell -a ...` | `execution_mode: run_ad_hoc_command` |
+| Set ad-hoc host scope | `ansible <pattern> ...` | `host_pattern` |
+| Set ad-hoc module | `-m shell` | `ad_hoc_module` |
+| Set ad-hoc module args | `-a "uname -a"` | `ad_hoc_module_args` |
+| Select package flavor | install `ansible-core`/`ansible` | `ansible_install_type` |
+| Pin package version | `pip install <package>==X.Y.Z` | `ansible_version` |
+
+## Execution Modes
+
+- `install_or_upgrade_ansible`: installs/upgrades selected package and exits without running playbook.
+- `run_playbook`: runs `ansible-playbook` using runner-installed Ansible and skips install step.
+- `run_ad_hoc_command`: runs `ansible` ad-hoc command (`host pattern + module + args`) and skips install step.
+
+## Conditional Input Rules
+
+- `execution_mode=install_or_upgrade_ansible`:
+   - No playbook/ad-hoc input is required.
+- `execution_mode=run_playbook`:
+   - Required: `playbook_path`, `inventory_path`.
+   - Invalid in this mode: `ad_hoc_module`, `ad_hoc_module_args`.
+- `execution_mode=run_ad_hoc_command`:
+   - Required: `inventory_path`, `host_pattern`.
+   - Invalid in this mode: `playbook_path`, `start_at_task`, `tags`, `skip_tags`.
+
 ## Current Release Strategy
 - Start at `v0.1.0`.
 - Use `release-please` for versioning and release notes.

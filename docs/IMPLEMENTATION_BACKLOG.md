@@ -51,3 +51,18 @@
 - Vault password mode works (password-only).
 - Recap JSON and key outputs are available.
 - Release-please configured and first tagged release produced.
+
+===============================
+
+
+# 3 - Special logging from ansible playbook
+
+- document special way of logging from ansible playbooks.
+
+- later when generating github summary this can be used to put in github summaries and notes.
+
+- this will help user with many use-cases.
+
+- figure-out 2-3 use-cases where this will be very useful. Document it. Prepare examples and document those as well.
+
+- implement the solution/feature.

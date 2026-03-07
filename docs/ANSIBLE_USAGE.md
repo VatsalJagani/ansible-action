@@ -2,50 +2,6 @@
 
 This action is designed to cover common operator workflows for `ansible-playbook` execution inside GitHub Actions.
 
-## Common User Needs and Supported Inputs
-
-| User Need | Ansible CLI | Action Input |
-|---|---|---|
-| Run playbook against specific inventory | `-i inventory/hosts.yml` | `execution_mode=run_playbook` + `inventory_path` |
-| Limit/target hosts | `-l web` or ad-hoc host selector | `host_pattern` |
-| Run only selected tags | `--tags deploy` | `tags` |
-| Skip specific tags | `--skip-tags dangerous` | `skip_tags` |
-| Preview changes | `--check` | `check_mode` |
-| Show config diffs | `--diff` | `diff_mode` |
-| Run with sudo/become | `--become` | `become` |
-| Become explicit user | `--become-user root` | `become_user` |
-| Increase parallelism | `--forks 20` | `forks` |
-| Tune SSH timeout | `--timeout 45` | `timeout` |
-| Resume from a task | `--start-at-task "Configure app"` | `start_at_task` |
-| Pass inline vars | `-e key=value` | `extra_vars` |
-| Pass vars file | `-e @vars.yml` | `extra_vars_file` |
-| Use custom ansible config | `ANSIBLE_CONFIG=/path/ansible.cfg` | `ansible_config_path` |
-| Use vault password file | `--vault-password-file ...` | `vault_password_secret_env` |
-| Install/upgrade Ansible only | `pip install ...` | `execution_mode: install_or_upgrade_ansible` |
-| Run playbook only (skip install) | `ansible-playbook ...` | `execution_mode: run_playbook` |
-| Run ad-hoc command | `ansible all -m shell -a ...` | `execution_mode: run_ad_hoc_command` |
-| Set ad-hoc host scope | `ansible <pattern> ...` | `host_pattern` |
-| Set ad-hoc module | `-m shell` | `ad_hoc_module` |
-| Set ad-hoc module args | `-a "uname -a"` | `ad_hoc_module_args` |
-| Select package flavor | install `ansible-core`/`ansible` | `ansible_install_type` |
-| Pin package version | `pip install <package>==X.Y.Z` | `ansible_version` |
-
-## Execution Modes
-
-- `install_or_upgrade_ansible`: installs/upgrades selected package and exits without running playbook.
-- `run_playbook`: runs `ansible-playbook` using runner-installed Ansible and skips install step.
-- `run_ad_hoc_command`: runs `ansible` ad-hoc command (`host pattern + module + args`) and skips install step.
-
-## Conditional Input Rules
-
-- `execution_mode=install_or_upgrade_ansible`:
-   - No playbook/ad-hoc input is required.
-- `execution_mode=run_playbook`:
-   - Required: `playbook_path`, `inventory_path`.
-   - Invalid in this mode: `ad_hoc_module`, `ad_hoc_module_args`.
-- `execution_mode=run_ad_hoc_command`:
-   - Required: `inventory_path`, `host_pattern`.
-   - Invalid in this mode: `playbook_path`, `start_at_task`, `tags`, `skip_tags`.
 
 ## GitHub UI Limitations
 
