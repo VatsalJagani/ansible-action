@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import uuid
 from pathlib import Path
 
 try:
@@ -43,8 +44,9 @@ class GitHubClient:
         output_file = os.getenv("GITHUB_OUTPUT")
         if not output_file:
             return
+        delimiter = uuid.uuid4().hex
         with Path(output_file).open("a", encoding="utf-8") as handle:
-            handle.write(f"{name}={value}\n")
+            handle.write(f"{name}<<{delimiter}\n{value}\n{delimiter}\n")
 
     def write_step_summary(self, markdown_text: str) -> None:
         summary_file = os.getenv("GITHUB_STEP_SUMMARY")
