@@ -1,2 +1,2 @@
 PyYAML>=6.0
-git+https://github.com/VatsalJagani/github-action-toolkit-python.git
+github-action-toolkit>=0.8.0

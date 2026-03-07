@@ -25,3 +25,12 @@ jobs:
 
       - name: Verify (lint, type, tests with coverage gate)
         run: make verify
+        env:
+          COVERAGE_MIN: 80
+
+      - name: Publish pytest coverage summary
+        uses: VatsalJagani/pytest-cov-action@v0.4
+        if: ${{ always() }}
+        with:
+          pytest_results_file: "junit/test-results.xml"
+          pytest_cov_file: "junit/coverage.xml"
