@@ -1,9 +1,9 @@
 from pathlib import Path
 
-from ansible_runner_action.failure_analysis import FailureAnalysis
-from ansible_runner_action.inputs import ActionInputs
-from ansible_runner_action.recap_parser import Recap
-from ansible_runner_action.summary import build_summary
+from ansible_action.failure_analysis import FailureAnalysis
+from ansible_action.inputs import ActionInputs
+from ansible_action.recap_parser import Recap
+from ansible_action.summary import build_summary
 
 
 def test_summary_contains_core_fields() -> None:

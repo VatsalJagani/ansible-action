@@ -1,4 +1,4 @@
-from ansible_runner_action.token_resolver import resolve_token
+from ansible_action.token_resolver import resolve_token
 
 
 def test_specific_token_precedence(monkeypatch) -> None:

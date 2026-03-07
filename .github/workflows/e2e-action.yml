@@ -20,8 +20,8 @@ jobs:
           automation_ref: ${{ github.sha }}
           inventory_repo: ${{ github.repository }}
           inventory_ref: ${{ github.sha }}
-          playbook_path: fixtures/ansible/playbooks/sample.yml
-          inventory_path: fixtures/ansible/inventory/hosts.yml
+          playbook_path: tests/fixtures/ansible/playbooks/sample.yml
+          inventory_path: tests/fixtures/ansible/inventory/hosts.yml
           check_mode: true
           enforce_check_mode_on_pr: true
           ansible_version: latest

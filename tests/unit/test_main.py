@@ -4,11 +4,11 @@ from pathlib import Path
 
 import pytest
 
-import ansible_runner_action.main as main_module
-from ansible_runner_action.errors import ActionInputError
-from ansible_runner_action.failure_analysis import FailureAnalysis
-from ansible_runner_action.inputs import ActionInputs
-from ansible_runner_action.recap_parser import Recap
+import ansible_action.main as main_module
+from ansible_action.errors import ActionInputError
+from ansible_action.failure_analysis import FailureAnalysis
+from ansible_action.inputs import ActionInputs
+from ansible_action.recap_parser import Recap
 
 
 class _FakeGitHubClient:

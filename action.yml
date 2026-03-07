@@ -219,7 +219,7 @@ runs:
       run: |
         set -euo pipefail
         export PYTHONPATH="${{ github.action_path }}/src"
-        python -m ansible_runner_action.main
+        python -m ansible_action.main
       env:
         INPUT_EXECUTION_MODE: ${{ inputs.execution_mode }}
         INPUT_WORKING_DIRECTORY: ${{ inputs.working_directory }}

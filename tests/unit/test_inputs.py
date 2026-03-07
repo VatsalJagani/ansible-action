@@ -2,7 +2,7 @@ import os
 
 import pytest
 
-from ansible_runner_action.inputs import ACTION_INPUT_NAMES, ActionInputs, parse_inputs
+from ansible_action.inputs import ACTION_INPUT_NAMES, ActionInputs, parse_inputs
 
 
 @pytest.fixture(autouse=True)

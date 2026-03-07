@@ -3,7 +3,7 @@ from pathlib import Path
 
 import yaml
 
-from ansible_runner_action.outputs import OUTPUT_NAMES
+from ansible_action.outputs import OUTPUT_NAMES
 
 
 def test_action_output_snapshot_matches_action_yml_and_runtime_contract() -> None:

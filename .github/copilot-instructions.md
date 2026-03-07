@@ -7,19 +7,19 @@
 
 ## Core Concepts to Understand First
 1. `action.yml` defines the external contract (inputs/outputs).
-2. Runtime lives in `src/ansible_runner_action/`.
+2. Runtime lives in `src/ansible_action/`.
 3. Contract stability is enforced by snapshot tests in `tests/contract/`.
 4. Linux runner support only (GitHub-hosted Ubuntu + self-hosted Linux).
 5. One playbook per run; no multi-playbook orchestration.
 
 ## Most Important Files
 - External contract: `action.yml`
-- Runtime orchestrator: `src/ansible_runner_action/main.py`
-- Input contract: `src/ansible_runner_action/inputs.py`
-- Output contract: `src/ansible_runner_action/outputs.py`
-- Repo fetch + retry observability: `src/ansible_runner_action/repo_fetch.py`
-- Summary rendering: `src/ansible_runner_action/summary.py`
-- Failure classification: `src/ansible_runner_action/failure_analysis.py`
+- Runtime orchestrator: `src/ansible_action/main.py`
+- Input contract: `src/ansible_action/inputs.py`
+- Output contract: `src/ansible_action/outputs.py`
+- Repo fetch + retry observability: `src/ansible_action/repo_fetch.py`
+- Summary rendering: `src/ansible_action/summary.py`
+- Failure classification: `src/ansible_action/failure_analysis.py`
 - Contract snapshots: `tests/contract/action_inputs_snapshot.json`, `tests/contract/action_outputs_snapshot.json`
 - Snapshot updater: `scripts/update_contract_snapshots.py`
 

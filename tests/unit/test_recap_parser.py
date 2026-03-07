@@ -1,4 +1,4 @@
-from ansible_runner_action.recap_parser import parse_recap
+from ansible_action.recap_parser import parse_recap
 
 
 def test_parse_recap_aggregates_hosts() -> None:

@@ -10,7 +10,7 @@
     release-please.yml
     reusable-run-playbook.yml
 src/
-  ansible_runner_action/
+  ansible_action/
     __init__.py
     main.py
     inputs.py
@@ -23,6 +23,10 @@ src/
     summary.py
     outputs.py
 tests/
+  fixtures/
+    ansible/
+      inventory/
+      playbooks/
   unit/
     test_inputs.py
     test_token_resolver.py
@@ -31,10 +35,6 @@ tests/
     test_recap_parser.py
   integration/
     test_action_workflow.py
-fixtures/
-  ansible/
-    inventory/
-    playbooks/
 docs/
   PROJECT_PLAN.md
   ACTION_CONTRACT.md
@@ -62,7 +62,7 @@ group_vars/
   prod.yml
 host_vars/
   <host>.yml
-ansible_runner_action_config.yml
+ansible_action_config.yml
 README.md
 ```
 

@@ -1,4 +1,4 @@
-from ansible_runner_action.repo_fetch import RepoFetchResult
+from ansible_action.repo_fetch import RepoFetchResult
 
 
 def test_repo_fetch_result_fields() -> None:

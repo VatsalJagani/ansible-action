@@ -21,3 +21,12 @@ Fail with explicit message if no valid token is available for private repository
 6. Git network clone/fetch operations retry with exponential backoff on transient errors.
 7. Failure runs include categorized reason and remediation hint in outputs and summary.
 
+## Failure Output Fields
+
+When a run fails, action outputs include the following fields:
+
+- `failure_category`: high-level failure type classification.
+- `failure_reason`: concise failure reason.
+- `failure_hint`: remediation guidance.
+- `first_failed_task`: first failed task name when available.
+

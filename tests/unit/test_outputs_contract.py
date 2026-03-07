@@ -2,7 +2,7 @@ from pathlib import Path
 
 import yaml
 
-from ansible_runner_action.outputs import OUTPUT_NAMES, default_outputs
+from ansible_action.outputs import OUTPUT_NAMES, default_outputs
 
 
 def test_default_outputs_match_contract_keys() -> None:

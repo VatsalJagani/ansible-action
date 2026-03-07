@@ -3,7 +3,7 @@ from pathlib import Path
 
 import yaml
 
-from ansible_runner_action.inputs import ACTION_INPUT_NAMES
+from ansible_action.inputs import ACTION_INPUT_NAMES
 
 
 def test_action_input_snapshot_matches_action_yml_and_runtime_contract() -> None:

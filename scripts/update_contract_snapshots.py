@@ -5,8 +5,8 @@ from pathlib import Path
 
 import yaml
 
-from ansible_runner_action.inputs import ACTION_INPUT_NAMES
-from ansible_runner_action.outputs import OUTPUT_NAMES
+from ansible_action.inputs import ACTION_INPUT_NAMES
+from ansible_action.outputs import OUTPUT_NAMES
 
 ROOT = Path(__file__).resolve().parents[1]
 ACTION_YML = ROOT / "action.yml"

@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from ansible_runner_action.vault import cleanup_vault_file, prepare_vault_password_file
+from ansible_action.vault import cleanup_vault_file, prepare_vault_password_file
 
 
 def test_prepare_and_cleanup_vault_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

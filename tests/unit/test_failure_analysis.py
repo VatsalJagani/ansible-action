@@ -1,4 +1,4 @@
-from ansible_runner_action.failure_analysis import analyze_failure
+from ansible_action.failure_analysis import analyze_failure
 
 
 def test_failure_classification_connectivity() -> None:

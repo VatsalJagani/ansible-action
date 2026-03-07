@@ -1,4 +1,4 @@
-from ansible_runner_action.repo_fetch import _is_transient_git_error, _repo_url
+from ansible_action.repo_fetch import _is_transient_git_error, _repo_url
 
 
 def test_transient_git_error_detection() -> None:

@@ -1,7 +1,7 @@
 from pathlib import Path
 
-from ansible_runner_action.ansible_exec import build_ad_hoc_command, build_ansible_command
-from ansible_runner_action.inputs import ActionInputs
+from ansible_action.ansible_exec import build_ad_hoc_command, build_ansible_command
+from ansible_action.inputs import ActionInputs
 
 
 def test_build_ansible_command_includes_limit_and_check_mode() -> None:

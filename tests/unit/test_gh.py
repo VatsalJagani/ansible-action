@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-import ansible_runner_action.gh as gh_module
-from ansible_runner_action.gh import GitHubClient
+import ansible_action.gh as gh_module
+from ansible_action.gh import GitHubClient
 
 
 class _ToolkitCore:

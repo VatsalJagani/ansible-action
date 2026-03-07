@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from ansible_runner_action.ansible_exec import build_ad_hoc_command, run_ansible_command
-from ansible_runner_action.inputs import ActionInputs
+from ansible_action.ansible_exec import build_ad_hoc_command, run_ansible_command
+from ansible_action.inputs import ActionInputs
 
 
 class _FakeStdout:
@@ -71,7 +71,7 @@ def test_run_ansible_command_redacts_output(
         captured_env.update(env)
         return _FakeProcess()
 
-    monkeypatch.setattr("ansible_runner_action.ansible_exec.subprocess.Popen", fake_popen)
+    monkeypatch.setattr("ansible_action.ansible_exec.subprocess.Popen", fake_popen)
 
     log_path = tmp_path / "ansible.log"
     result = run_ansible_command(

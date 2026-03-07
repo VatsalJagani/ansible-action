@@ -17,7 +17,7 @@ test:
 	$(PYTHON) -m pytest -q
 
 coverage:
-	$(PYTHON) -m pytest --cov=src/ansible_runner_action --cov-report=term-missing --cov-fail-under=$(COVERAGE_MIN) -q
+	$(PYTHON) -m pytest --cov=src/ansible_action --cov-report=term-missing --cov-fail-under=$(COVERAGE_MIN) -q
 
 verify: lint type coverage
 

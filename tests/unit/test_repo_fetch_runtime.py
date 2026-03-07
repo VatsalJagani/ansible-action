@@ -5,8 +5,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from ansible_runner_action.errors import ActionRuntimeError
-from ansible_runner_action.repo_fetch import (
+from ansible_action.errors import ActionRuntimeError
+from ansible_action.repo_fetch import (
     GitCommandResult,
     _run_git,
     clone_repository,
@@ -18,9 +18,9 @@ def test_run_git_success_single_attempt(monkeypatch: pytest.MonkeyPatch) -> None
         return SimpleNamespace(returncode=0, stdout="ok\n", stderr="")
 
     perf_values = iter([10.0, 10.05])
-    monkeypatch.setattr("ansible_runner_action.repo_fetch.subprocess.run", fake_run)
+    monkeypatch.setattr("ansible_action.repo_fetch.subprocess.run", fake_run)
     monkeypatch.setattr(
-        "ansible_runner_action.repo_fetch.time.perf_counter",
+        "ansible_action.repo_fetch.time.perf_counter",
         lambda: next(perf_values),
     )
 
@@ -42,10 +42,10 @@ def test_run_git_retries_transient_then_success(monkeypatch: pytest.MonkeyPatch)
         return SimpleNamespace(returncode=0, stdout="done\n", stderr="")
 
     perf_values = iter([20.0, 20.2])
-    monkeypatch.setattr("ansible_runner_action.repo_fetch.subprocess.run", fake_run)
-    monkeypatch.setattr("ansible_runner_action.repo_fetch.time.sleep", lambda *_: None)
+    monkeypatch.setattr("ansible_action.repo_fetch.subprocess.run", fake_run)
+    monkeypatch.setattr("ansible_action.repo_fetch.time.sleep", lambda *_: None)
     monkeypatch.setattr(
-        "ansible_runner_action.repo_fetch.time.perf_counter",
+        "ansible_action.repo_fetch.time.perf_counter",
         lambda: next(perf_values),
     )
 
@@ -61,9 +61,9 @@ def test_run_git_non_transient_failure_with_redaction(monkeypatch: pytest.Monkey
         return SimpleNamespace(returncode=1, stdout="", stderr="token=secret-token invalid")
 
     perf_values = iter([30.0, 30.1])
-    monkeypatch.setattr("ansible_runner_action.repo_fetch.subprocess.run", fake_run)
+    monkeypatch.setattr("ansible_action.repo_fetch.subprocess.run", fake_run)
     monkeypatch.setattr(
-        "ansible_runner_action.repo_fetch.time.perf_counter",
+        "ansible_action.repo_fetch.time.perf_counter",
         lambda: next(perf_values),
     )
 
@@ -90,7 +90,7 @@ def test_clone_repository_local_path(monkeypatch: pytest.MonkeyPatch, tmp_path: 
     def fake_run_git(*args, **kwargs):
         return next(results)
 
-    monkeypatch.setattr("ansible_runner_action.repo_fetch._run_git", fake_run_git)
+    monkeypatch.setattr("ansible_action.repo_fetch._run_git", fake_run_git)
 
     fetch = clone_repository(str(src_repo), "main", None, target_dir)
 
@@ -115,7 +115,7 @@ def test_clone_repository_remote_path(monkeypatch: pytest.MonkeyPatch, tmp_path:
     def fake_run_git(*args, **kwargs):
         return next(results)
 
-    monkeypatch.setattr("ansible_runner_action.repo_fetch._run_git", fake_run_git)
+    monkeypatch.setattr("ansible_action.repo_fetch._run_git", fake_run_git)
 
     fetch = clone_repository("org/repo", "main", "tok", target_dir)
 

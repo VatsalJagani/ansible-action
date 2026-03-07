@@ -370,7 +370,7 @@ CI also runs `make verify-snapshots` on every PR/push to ensure snapshot drift i
 ## Implemented Repository Files
 
 - Action metadata: [action.yml](action.yml)
-- Runtime package: [src/ansible_runner_action](src/ansible_runner_action)
+- Runtime package: [src/ansible_action](src/ansible_action)
 - Test workflows: [.github/workflows/ci.yml](.github/workflows/ci.yml), [.github/workflows/e2e-action.yml](.github/workflows/e2e-action.yml)
 - Release automation: [.github/workflows/release-please.yml](.github/workflows/release-please.yml)
 - Reusable workflow: [.github/workflows/reusable-run-playbook.yml](.github/workflows/reusable-run-playbook.yml)
