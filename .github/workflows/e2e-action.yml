@@ -1,0 +1,40 @@
+name: E2E Action Test
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Execute local action against fixture playbook
+        id: e2e
+        uses: ./
+        with:
+          automation_repo: ${{ github.repository }}
+          automation_ref: ${{ github.sha }}
+          inventory_repo: ${{ github.repository }}
+          inventory_ref: ${{ github.sha }}
+          playbook_path: fixtures/ansible/playbooks/sample.yml
+          inventory_path: fixtures/ansible/inventory/hosts.yml
+          check_mode: true
+          enforce_check_mode_on_pr: true
+          ansible_version: latest
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Validate action outputs
+        run: |
+          echo "status=${{ steps.e2e.outputs.status }}"
+          test "${{ steps.e2e.outputs.status }}" = "success"
+          test "${{ steps.e2e.outputs.failure_category }}" = "none"
+          test -n "${{ steps.e2e.outputs.automation_fetch_attempts }}"
+          test -n "${{ steps.e2e.outputs.inventory_fetch_attempts }}"
+          test -n "${{ steps.e2e.outputs.automation_fetch_elapsed_ms }}"
+          test -n "${{ steps.e2e.outputs.inventory_fetch_elapsed_ms }}"
+          test -n "${{ steps.e2e.outputs.play_recap_json }}"

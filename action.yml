@@ -1,0 +1,269 @@
+name: Ansible Playbook Action Runner
+description: Run Ansible playbooks with rich GitHub summaries and structured outputs
+
+author: VatsalJagani
+
+inputs:
+  execution_mode:
+    description: Execution mode (install_or_upgrade_ansible, run_playbook, run_ad_hoc_command)
+    required: false
+    default: run_playbook
+  working_directory:
+    description: Working directory inside automation repo
+    required: false
+    default: .
+  ansible_version:
+    description: Ansible package version selector (latest or explicit version)
+    required: false
+    default: latest
+  ansible_install_type:
+    description: Ansible package to install (core or full)
+    required: false
+    default: core
+  python_version:
+    description: Python version used by setup-python
+    required: false
+    default: '3.11'
+  automation_repo:
+    description: Owner/repo containing Ansible roles and playbooks
+    required: false
+    default: ''
+  automation_ref:
+    description: Git ref for automation repo
+    required: false
+    default: ''
+  automation_token:
+    description: Optional token for automation repo checkout
+    required: false
+  inventory_repo:
+    description: Owner/repo containing inventory and environment vars
+    required: false
+    default: ''
+  inventory_ref:
+    description: Git ref for inventory repo
+    required: false
+    default: ''
+  inventory_token:
+    description: Optional token for inventory repo checkout
+    required: false
+  playbook_path:
+    description: Playbook path inside automation repo
+    required: false
+  inventory_path:
+    description: Inventory path inside inventory repo
+    required: false
+  host_pattern:
+    description: Host targeting pattern (`-l` for playbook mode; positional host pattern for ad-hoc mode)
+    required: false
+  ad_hoc_module:
+    description: Ansible ad-hoc module name for command mode (default shell)
+    required: false
+  ad_hoc_module_args:
+    description: Module arguments for ad-hoc command mode (for example uname -a)
+    required: false
+  check_mode:
+    description: Run ansible in check mode
+    required: false
+    default: 'false'
+  enforce_check_mode_on_pr:
+    description: Fail PR run if check_mode is false
+    required: false
+    default: 'true'
+  tags:
+    description: Comma-separated ansible tags
+    required: false
+  skip_tags:
+    description: Comma-separated ansible skip-tags
+    required: false
+  verbosity:
+    description: Verbosity level 0..4
+    required: false
+    default: '1'
+  extra_vars:
+    description: Extra vars YAML/JSON or key=value list
+    required: false
+  extra_vars_file:
+    description: Extra vars file path in inventory repo
+    required: false
+  diff_mode:
+    description: Run ansible with --diff
+    required: false
+    default: 'false'
+  become:
+    description: Run tasks with privilege escalation (--become)
+    required: false
+    default: 'false'
+  become_user:
+    description: User to become with --become-user
+    required: false
+  forks:
+    description: Number of parallel forks (--forks)
+    required: false
+    default: '5'
+  timeout:
+    description: SSH timeout in seconds (--timeout)
+    required: false
+    default: '10'
+  start_at_task:
+    description: Start execution at specific task name (--start-at-task)
+    required: false
+  ansible_config_path:
+    description: Optional ANSIBLE_CONFIG path for runtime
+    required: false
+  vault_password_secret_env:
+    description: Env var name that contains ansible vault password
+    required: false
+  github_token:
+    description: Optional generic token; defaults to GITHUB_TOKEN
+    required: false
+  ca_bundle_path:
+    description: Optional CA bundle path for enterprise TLS
+    required: false
+  artifact_name:
+    description: Name for uploaded action artifacts
+    required: false
+    default: ansible-run-artifacts
+
+outputs:
+  status:
+    description: success or failure
+    value: ${{ steps.run-action.outputs.status }}
+  exit_code:
+    description: ansible-playbook process exit code
+    value: ${{ steps.run-action.outputs.exit_code }}
+  changed:
+    description: changed total from play recap
+    value: ${{ steps.run-action.outputs.changed }}
+  failed:
+    description: failed total from play recap
+    value: ${{ steps.run-action.outputs.failed }}
+  unreachable:
+    description: unreachable total from play recap
+    value: ${{ steps.run-action.outputs.unreachable }}
+  ok:
+    description: ok total from play recap
+    value: ${{ steps.run-action.outputs.ok }}
+  skipped:
+    description: skipped total from play recap
+    value: ${{ steps.run-action.outputs.skipped }}
+  rescued:
+    description: rescued total from play recap
+    value: ${{ steps.run-action.outputs.rescued }}
+  ignored:
+    description: ignored total from play recap
+    value: ${{ steps.run-action.outputs.ignored }}
+  play_recap_json:
+    description: path to recap json file
+    value: ${{ steps.run-action.outputs.play_recap_json }}
+  summary_path:
+    description: path to markdown summary file
+    value: ${{ steps.run-action.outputs.summary_path }}
+  log_path:
+    description: path to raw ansible log
+    value: ${{ steps.run-action.outputs.log_path }}
+  automation_repo_resolved_ref:
+    description: resolved automation commit sha
+    value: ${{ steps.run-action.outputs.automation_repo_resolved_ref }}
+  inventory_repo_resolved_ref:
+    description: resolved inventory commit sha
+    value: ${{ steps.run-action.outputs.inventory_repo_resolved_ref }}
+  automation_fetch_attempts:
+    description: total git command attempts used to fetch automation repository
+    value: ${{ steps.run-action.outputs.automation_fetch_attempts }}
+  automation_fetch_retries:
+    description: total retries consumed during automation repository fetch
+    value: ${{ steps.run-action.outputs.automation_fetch_retries }}
+  automation_fetch_elapsed_ms:
+    description: elapsed milliseconds spent fetching automation repository
+    value: ${{ steps.run-action.outputs.automation_fetch_elapsed_ms }}
+  inventory_fetch_attempts:
+    description: total git command attempts used to fetch inventory repository
+    value: ${{ steps.run-action.outputs.inventory_fetch_attempts }}
+  inventory_fetch_retries:
+    description: total retries consumed during inventory repository fetch
+    value: ${{ steps.run-action.outputs.inventory_fetch_retries }}
+  inventory_fetch_elapsed_ms:
+    description: elapsed milliseconds spent fetching inventory repository
+    value: ${{ steps.run-action.outputs.inventory_fetch_elapsed_ms }}
+  failure_category:
+    description: classified failure category (none on success)
+    value: ${{ steps.run-action.outputs.failure_category }}
+  failure_reason:
+    description: failure reason summary
+    value: ${{ steps.run-action.outputs.failure_reason }}
+  failure_hint:
+    description: remediation hint for failures
+    value: ${{ steps.run-action.outputs.failure_hint }}
+  first_failed_task:
+    description: first failed ansible task when detectable
+    value: ${{ steps.run-action.outputs.first_failed_task }}
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python_version }}
+
+    - name: Install dependencies
+      shell: bash
+      run: |
+        set -euo pipefail
+        python -m pip install --upgrade pip
+        pip install -r "${{ github.action_path }}/requirements.txt"
+
+    - name: Run Ansible action runtime
+      id: run-action
+      shell: bash
+      run: |
+        set -euo pipefail
+        export PYTHONPATH="${{ github.action_path }}/src"
+        python -m ansible_runner_action.main
+      env:
+        INPUT_EXECUTION_MODE: ${{ inputs.execution_mode }}
+        INPUT_WORKING_DIRECTORY: ${{ inputs.working_directory }}
+        INPUT_ANSIBLE_VERSION: ${{ inputs.ansible_version }}
+        INPUT_ANSIBLE_INSTALL_TYPE: ${{ inputs.ansible_install_type }}
+        INPUT_PYTHON_VERSION: ${{ inputs.python_version }}
+        INPUT_AUTOMATION_REPO: ${{ inputs.automation_repo }}
+        INPUT_AUTOMATION_REF: ${{ inputs.automation_ref }}
+        INPUT_AUTOMATION_TOKEN: ${{ inputs.automation_token }}
+        INPUT_INVENTORY_REPO: ${{ inputs.inventory_repo }}
+        INPUT_INVENTORY_REF: ${{ inputs.inventory_ref }}
+        INPUT_INVENTORY_TOKEN: ${{ inputs.inventory_token }}
+        INPUT_PLAYBOOK_PATH: ${{ inputs.playbook_path }}
+        INPUT_INVENTORY_PATH: ${{ inputs.inventory_path }}
+        INPUT_HOST_PATTERN: ${{ inputs.host_pattern }}
+        INPUT_AD_HOC_MODULE: ${{ inputs.ad_hoc_module }}
+        INPUT_AD_HOC_MODULE_ARGS: ${{ inputs.ad_hoc_module_args }}
+        INPUT_CHECK_MODE: ${{ inputs.check_mode }}
+        INPUT_ENFORCE_CHECK_MODE_ON_PR: ${{ inputs.enforce_check_mode_on_pr }}
+        INPUT_TAGS: ${{ inputs.tags }}
+        INPUT_SKIP_TAGS: ${{ inputs.skip_tags }}
+        INPUT_VERBOSITY: ${{ inputs.verbosity }}
+        INPUT_EXTRA_VARS: ${{ inputs.extra_vars }}
+        INPUT_EXTRA_VARS_FILE: ${{ inputs.extra_vars_file }}
+        INPUT_DIFF_MODE: ${{ inputs.diff_mode }}
+        INPUT_BECOME: ${{ inputs.become }}
+        INPUT_BECOME_USER: ${{ inputs.become_user }}
+        INPUT_FORKS: ${{ inputs.forks }}
+        INPUT_TIMEOUT: ${{ inputs.timeout }}
+        INPUT_START_AT_TASK: ${{ inputs.start_at_task }}
+        INPUT_ANSIBLE_CONFIG_PATH: ${{ inputs.ansible_config_path }}
+        INPUT_VAULT_PASSWORD_SECRET_ENV: ${{ inputs.vault_password_secret_env }}
+        INPUT_GITHUB_TOKEN: ${{ inputs.github_token }}
+        INPUT_CA_BUNDLE_PATH: ${{ inputs.ca_bundle_path }}
+        INPUT_ARTIFACT_NAME: ${{ inputs.artifact_name }}
+
+    - name: Upload action artifacts
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.artifact_name }}
+        path: |
+          ${{ steps.run-action.outputs.summary_path }}
+          ${{ steps.run-action.outputs.log_path }}
+          ${{ steps.run-action.outputs.play_recap_json }}
+        if-no-files-found: warn
+        retention-days: 14
