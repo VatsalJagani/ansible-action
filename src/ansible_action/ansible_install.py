@@ -31,7 +31,7 @@ def install_ansible(ansible_version: str, ansible_install_type: str) -> str:
         raise ActionRuntimeError(f"Failed to upgrade pip: {pip_upgrade.stderr.strip()}")
 
     install = subprocess.run(
-        [sys.executable, "-m", "pip", "install", package],
+        [sys.executable, "-m", "pip", "install", "--upgrade", package],
         check=False,
         capture_output=True,
         text=True,
