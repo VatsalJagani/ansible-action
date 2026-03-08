@@ -25,6 +25,7 @@ jobs:
           check_mode: true
           enforce_check_mode_on_pr: true
           ansible_version: latest
+          artifact_name: e2e-test-artifacts
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -58,6 +59,7 @@ jobs:
           inventory_path: tests/fixtures/ansible/inventory/hosts.yml
           check_mode: true
           ansible_version: "2.15.0"
+          artifact_name: e2e-specific-version-artifacts
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -88,6 +90,7 @@ jobs:
           inventory_path: tests/fixtures/ansible/inventory/hosts.yml
           check_mode: false
           ansible_version: latest
+          artifact_name: e2e-playbook-run-artifacts
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
@@ -120,6 +123,7 @@ jobs:
           ad_hoc_module: file
           ad_hoc_module_args: "path=/tmp/e2e_adhoc_test.txt state=touch mode=0644"
           ansible_version: latest
+          artifact_name: e2e-ad-hoc-command-artifacts
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
