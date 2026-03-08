@@ -68,8 +68,8 @@ jobs:
           echo "status=${{ steps.e2e-version.outputs.status }}"
           test "${{ steps.e2e-version.outputs.status }}" = "success"
           echo "Ansible version installed:"
-          ansible-playbook --version
-          ansible-playbook --version | grep -q "2.15"
+          python -m ansible --version
+          python -m ansible --version | grep -q "2.15"
 
   e2e-playbook-run:
     runs-on: ubuntu-latest
@@ -89,6 +89,7 @@ jobs:
           playbook_path: tests/fixtures/ansible/playbooks/playbook_run_test.yml
           inventory_path: tests/fixtures/ansible/inventory/hosts.yml
           check_mode: false
+          enforce_check_mode_on_pr: false
           ansible_version: latest
           artifact_name: e2e-playbook-run-artifacts
         env:
