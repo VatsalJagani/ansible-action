@@ -3,13 +3,14 @@
 ## [0.1.0] - 2026-03-07
 
 ### Added
-- Initial Python-based GitHub Action runner for Ansible with execution modes for install-only, playbook runs, and ad-hoc commands.
-- Input parsing/validation, token resolution, repository fetch logic, and Ansible installation.
-- Streaming ansible logs, summary generation, recap outputs (including failure classification and fetch observability).
-- Vault password handling, artifact uploads, and structured outputs.
-- Contract snapshot tests with updater script, CI workflows (lint/type/tests/contract), reusable workflow skeleton, and release automation configuration.
-- Default verbosity now follows Ansible defaults (`verbosity: 0`) unless users explicitly opt into `-v` levels.
-- Action runtime bootstrap now installs dependencies from project metadata (`pyproject.toml`) and removes duplicate `requirements.txt` maintenance.
-- README examples default to direct action usage, while reusable workflow usage remains documented as an optional pattern.
-- Enhanced GitHub Step Summary output with emoji-rich section headings and recap/host/fetch table labels for better readability.
-- Added status and failure-category visual badges in summaries, including fallback configuration/runtime error summaries.
+- First public release of a Python-based GitHub Action runner for Ansible.
+- Supports execution modes for Ansible install/upgrade, playbook runs, and ad-hoc command runs.
+- Supports split repository model (`automation_repo` + `inventory_repo`) with token fallback to `GITHUB_TOKEN`.
+- Streams Ansible logs live and publishes artifacts (summary, raw logs, recap JSON).
+- Produces structured outputs for recap metrics, resolved refs, fetch observability, and failure analysis.
+- Includes failure classification with remediation hints and first-failed-task detection.
+- Adds retry/backoff handling for transient git fetch/clone failures.
+- Adds vault password secret support and runtime masking for sensitive values.
+- Default verbosity follows Ansible defaults (`verbosity: 0`) unless users opt into higher verbosity.
+- Improves GitHub Step Summary readability with emoji labels and status/category badges.
+- README now documents direct action usage as default, with reusable workflow usage as an optional pattern.
