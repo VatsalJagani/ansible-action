@@ -68,8 +68,8 @@ jobs:
           echo "status=${{ steps.e2e-version.outputs.status }}"
           test "${{ steps.e2e-version.outputs.status }}" = "success"
           echo "Ansible version installed:"
-          python -m ansible --version
-          python -m ansible --version | grep -q "2.15"
+          python -m pip show ansible-core
+          python -m pip show ansible-core | grep "Version:" | grep -q "2.15"
 
   e2e-playbook-run:
     runs-on: ubuntu-latest
