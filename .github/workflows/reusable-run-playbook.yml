@@ -124,7 +124,7 @@ on:
         default: '0'
         type: string
     secrets:
-      github_token:
+      action_github_token:
         required: false
       automation_token:
         required: false
@@ -200,7 +200,7 @@ jobs:
           ca_bundle_path: ${{ inputs.ca_bundle_path }}
           artifact_name: ${{ inputs.artifact_name }}
           vault_password_secret_env: ANSIBLE_VAULT_PASSWORD
-          github_token: ${{ secrets.github_token }}
+          github_token: ${{ secrets.action_github_token }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ANSIBLE_VAULT_PASSWORD: ${{ secrets.ansible_vault_password }}

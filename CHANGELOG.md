@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+- **BREAKING**: Renamed `github_token` secret parameter to `action_github_token` in the reusable workflow (`reusable-run-playbook.yml`) to avoid collision with GitHub's system-reserved `GITHUB_TOKEN` name. Users calling the reusable workflow must update their `secrets:` mapping from `github_token:` to `action_github_token:`. The action input `github_token` remains unchanged.
+
 ## [0.1.0] - 2026-03-07
 
 ### Added
