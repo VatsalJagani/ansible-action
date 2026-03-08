@@ -38,3 +38,95 @@ jobs:
           test -n "${{ steps.e2e.outputs.automation_fetch_elapsed_ms }}"
           test -n "${{ steps.e2e.outputs.inventory_fetch_elapsed_ms }}"
           test -n "${{ steps.e2e.outputs.play_recap_json }}"
+
+  e2e-specific-version:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Execute action with specific Ansible version
+        id: e2e-version
+        uses: ./
+        with:
+          automation_repo: ${{ github.repository }}
+          automation_ref: ${{ github.sha }}
+          inventory_repo: ${{ github.repository }}
+          inventory_ref: ${{ github.sha }}
+          playbook_path: tests/fixtures/ansible/playbooks/sample.yml
+          inventory_path: tests/fixtures/ansible/inventory/hosts.yml
+          check_mode: true
+          ansible_version: "2.15.0"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Validate specific version was installed
+        run: |
+          echo "status=${{ steps.e2e-version.outputs.status }}"
+          test "${{ steps.e2e-version.outputs.status }}" = "success"
+          echo "Ansible version installed:"
+          ansible-playbook --version
+          ansible-playbook --version | grep -q "2.15"
+
+  e2e-playbook-run:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Execute action with playbook that creates marker file
+        id: e2e-playbook
+        uses: ./
+        with:
+          automation_repo: ${{ github.repository }}
+          automation_ref: ${{ github.sha }}
+          inventory_repo: ${{ github.repository }}
+          inventory_ref: ${{ github.sha }}
+          playbook_path: tests/fixtures/ansible/playbooks/playbook_run_test.yml
+          inventory_path: tests/fixtures/ansible/inventory/hosts.yml
+          check_mode: false
+          ansible_version: latest
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Validate playbook execution
+        run: |
+          echo "status=${{ steps.e2e-playbook.outputs.status }}"
+          test "${{ steps.e2e-playbook.outputs.status }}" = "success"
+          test -f /tmp/ansible_playbook_test_marker.txt
+          grep -q "Playbook executed successfully" /tmp/ansible_playbook_test_marker.txt
+          echo "Playbook execution validated - marker file created and contains expected content"
+
+  e2e-ad-hoc-command:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Execute action with ad-hoc command
+        id: e2e-adhoc
+        uses: ./
+        with:
+          automation_repo: ${{ github.repository }}
+          automation_ref: ${{ github.sha }}
+          inventory_repo: ${{ github.repository }}
+          inventory_ref: ${{ github.sha }}
+          inventory_path: tests/fixtures/ansible/inventory/hosts.yml
+          execution_mode: run_ad_hoc_command
+          host_pattern: all
+          ad_hoc_module: file
+          ad_hoc_module_args: "path=/tmp/e2e_adhoc_test.txt state=touch mode=0644"
+          ansible_version: latest
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Validate ad-hoc command execution
+        run: |
+          echo "status=${{ steps.e2e-adhoc.outputs.status }}"
+          test "${{ steps.e2e-adhoc.outputs.status }}" = "success"
+          test -f /tmp/e2e_adhoc_test.txt
+          echo "Ad-hoc command execution validated - file created successfully"
+

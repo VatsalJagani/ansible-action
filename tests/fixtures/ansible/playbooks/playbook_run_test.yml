@@ -1,0 +1,10 @@
+---
+- name: Playbook run test fixture
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Write content to marker file
+      ansible.builtin.copy:
+        content: "Playbook executed successfully\n"
+        dest: /tmp/ansible_playbook_test_marker.txt
+        mode: '0644'
