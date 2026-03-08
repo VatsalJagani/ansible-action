@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.2.0] - 2026-03-08
 
 ### Added
 - Special logging mechanism to capture custom messages from Ansible playbooks for display in GitHub summary
