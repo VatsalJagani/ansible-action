@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.2.0](https://github.com/VatsalJagani/ansible-action/compare/v0.1.0...v0.2.0) (2026-03-08)
+
+
+### Features
+
+* add integration test cases for install, upgrade, playbook run, and ad-hoc command ([ddb47c3](https://github.com/VatsalJagani/ansible-action/commit/ddb47c3cb06cdd728af8725475fc3e87542c0472))
+
+
+### Bug Fixes
+
+* add --upgrade flag to pip install ansible to ensure upgrades work correctly ([01a7eb0](https://github.com/VatsalJagani/ansible-action/commit/01a7eb0a7f5b61bb862b8f923ed1782a790bd91d))
+
 ## [Unreleased]
 
 ### Added
