@@ -274,7 +274,7 @@ jobs:
       host_pattern: "web"
       verbosity: "2"
     secrets:
-      github_token: ${{ secrets.GITHUB_TOKEN }}
+      action_github_token: ${{ secrets.GITHUB_TOKEN }}
       automation_token: ${{ secrets.ANSIBLE_AUTOMATION_REPO_TOKEN }}
       inventory_token: ${{ secrets.ANSIBLE_ENV_REPO_TOKEN }}
       ansible_vault_password: ${{ secrets.ANSIBLE_VAULT_PASSWORD }}
