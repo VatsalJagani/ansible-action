@@ -7,26 +7,26 @@ class TestSpecialLogPattern:
     """Test the special log pattern regex."""
 
     def test_pattern_matches_basic_log(self):
-        line = "ANSIBLE_ACTION_LOG: Deployment started"
+        line = "SUMMARIZE: Deployment started"
         match = SPECIAL_LOG_PATTERN.search(line)
         assert match is not None
         assert match.group(1) == "Deployment started"
 
     def test_pattern_matches_with_extra_spaces(self):
-        line = "ANSIBLE_ACTION_LOG:    Multiple spaces message"
+        line = "SUMMARIZE:    Multiple spaces message"
         match = SPECIAL_LOG_PATTERN.search(line)
         assert match is not None
         # The regex captures with leading spaces, but extract_special_logs strips them
         assert "Multiple spaces message" in match.group(1)
 
     def test_pattern_matches_with_prefix(self):
-        line = "ok: [host1] => ANSIBLE_ACTION_LOG: Task completed successfully"
+        line = "ok: [host1] => SUMMARIZE: Task completed successfully"
         match = SPECIAL_LOG_PATTERN.search(line)
         assert match is not None
         assert match.group(1) == "Task completed successfully"
 
     def test_pattern_matches_multiline_context(self):
-        line = '    "msg": "ANSIBLE_ACTION_LOG: Debug message from task"'
+        line = '    "msg": "SUMMARIZE: Debug message from task"'
         match = SPECIAL_LOG_PATTERN.search(line)
         assert match is not None
         assert match.group(1) == 'Debug message from task"'
@@ -37,7 +37,7 @@ class TestSpecialLogPattern:
         assert match is None
 
     def test_pattern_case_sensitive(self):
-        line = "ansible_action_log: lowercase should not match"
+        line = "summarize: lowercase should not match"
         match = SPECIAL_LOG_PATTERN.search(line)
         assert match is None
 
@@ -57,7 +57,7 @@ class TestExtractSpecialLogs:
     def test_extract_single_special_log(self):
         lines = [
             "PLAY [Deploy application] *****",
-            "ANSIBLE_ACTION_LOG: Starting deployment",
+            "SUMMARIZE: Starting deployment",
             "TASK [Setup] *****",
         ]
         result = extract_special_logs(lines)
@@ -68,12 +68,12 @@ class TestExtractSpecialLogs:
     def test_extract_multiple_special_logs(self):
         lines = [
             "PLAY [Deploy application] *****",
-            "ANSIBLE_ACTION_LOG: Starting deployment",
+            "SUMMARIZE: Starting deployment",
             "TASK [Setup] *****",
             "ok: [host1]",
-            "ANSIBLE_ACTION_LOG: Database backup completed",
+            "SUMMARIZE: Database backup completed",
             "TASK [Deploy] *****",
-            "ANSIBLE_ACTION_LOG: Application deployed to production",
+            "SUMMARIZE: Application deployed to production",
         ]
         result = extract_special_logs(lines)
         assert len(result) == 3
@@ -87,7 +87,7 @@ class TestExtractSpecialLogs:
     def test_extract_from_debug_output(self):
         lines = [
             'ok: [host1] => {',
-            '    "msg": "ANSIBLE_ACTION_LOG: Custom debug message"',
+            '    "msg": "SUMMARIZE: Custom debug message"',
             "}",
         ]
         result = extract_special_logs(lines)
@@ -97,7 +97,7 @@ class TestExtractSpecialLogs:
     def test_extract_from_shell_output(self):
         lines = [
             "changed: [host1] => (item=service1)",
-            "stdout: ANSIBLE_ACTION_LOG: Service restarted successfully",
+            "stdout: SUMMARIZE: Service restarted successfully",
         ]
         result = extract_special_logs(lines)
         assert len(result) == 1
@@ -109,7 +109,7 @@ class TestExtractSpecialLogs:
 
     def test_extract_strips_whitespace(self):
         lines = [
-            "ANSIBLE_ACTION_LOG:    Whitespace before   ",
+            "SUMMARIZE:    Whitespace before   ",
         ]
         result = extract_special_logs(lines)
         assert len(result) == 1
@@ -129,14 +129,14 @@ class TestExtractSpecialLogs:
             "ok: [webserver1]",
             "",
             "TASK [Backup database] **********",
-            "ANSIBLE_ACTION_LOG: Starting database backup for production",
+            "SUMMARIZE: Starting database backup for production",
             "changed: [webserver1]",
             "",
             "TASK [Stop application] **********",
             "changed: [webserver1]",
             "",
             "TASK [Deploy new version] **********",
-            "ANSIBLE_ACTION_LOG: Deploying version 2.5.0 to production environment",
+            "SUMMARIZE: Deploying version 2.5.0 to production environment",
             "changed: [webserver1]",
             "",
             "TASK [Start application] **********",
@@ -144,7 +144,7 @@ class TestExtractSpecialLogs:
             "",
             "TASK [Health check] **********",
             'ok: [webserver1] => {',
-            '    "msg": "ANSIBLE_ACTION_LOG: Application health check passed"',
+            '    "msg": "SUMMARIZE: Application health check passed"',
             "}",
             "",
             "PLAY RECAP **********",

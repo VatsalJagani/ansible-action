@@ -13,9 +13,9 @@ class SpecialLog:
 
 
 # Pattern to match special log markers in Ansible output
-# Matches: ANSIBLE_ACTION_LOG: <message>
+# Matches: SUMMARIZE: <message>
 # This can appear in debug output, shell command output, or any stdout
-SPECIAL_LOG_PATTERN = re.compile(r"ANSIBLE_ACTION_LOG:\s*(.+)")
+SPECIAL_LOG_PATTERN = re.compile(r"SUMMARIZE:\s*(.+)")
 
 
 def extract_special_logs(lines: list[str]) -> list[SpecialLog]:

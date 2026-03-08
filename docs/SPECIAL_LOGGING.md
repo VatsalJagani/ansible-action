@@ -13,15 +13,15 @@ The ansible-action supports a special logging pattern that allows you to mark sp
 
 ## Usage Pattern
 
-To create a special log entry, output a line containing the marker `ANSIBLE_ACTION_LOG:` followed by your message. This marker can be used in any Ansible task that produces output.
+To create a special log entry, output a line containing the marker `SUMMARIZE:` followed by your message. This marker can be used in any Ansible task that produces output.
 
 ### Basic Syntax
 
 ```
-ANSIBLE_ACTION_LOG: Your custom message here
+SUMMARIZE: Your custom message here
 ```
 
-The marker is **case-sensitive** and must be in uppercase: `ANSIBLE_ACTION_LOG:`
+The marker is **case-sensitive** and must be in uppercase: `SUMMARIZE:`
 
 ## Examples
 
@@ -32,14 +32,14 @@ The simplest way to create special logs is with the `debug` module:
 ```yaml
 - name: Log deployment start
   debug:
-    msg: "ANSIBLE_ACTION_LOG: Starting deployment to production environment"
+    msg: "SUMMARIZE: Starting deployment to production environment"
 
 - name: Deploy application
   # ... your deployment tasks ...
 
 - name: Log deployment completion
   debug:
-    msg: "ANSIBLE_ACTION_LOG: Deployment completed successfully - version {{ app_version }}"
+    msg: "SUMMARIZE: Deployment completed successfully - version {{ app_version }}"
 ```
 
 ### Example 2: Using shell/command Output
@@ -50,7 +50,7 @@ You can also create special logs from shell commands:
 - name: Database backup
   shell: |
     backup_file=$(backup_database.sh)
-    echo "ANSIBLE_ACTION_LOG: Database backup created: $backup_file"
+    echo "SUMMARIZE: Database backup created: $backup_file"
   register: backup_result
 
 - name: Display backup result
@@ -71,11 +71,11 @@ Log special messages based on conditions:
 
 - name: Log health status
   debug:
-    msg: "ANSIBLE_ACTION_LOG: Health check {{ 'passed' if health_check.status == 200 else 'failed' }}"
+    msg: "SUMMARIZE: Health check {{ 'passed' if health_check.status == 200 else 'failed' }}"
 
 - name: Log version info
   debug:
-    msg: "ANSIBLE_ACTION_LOG: Deployed version {{ app_version }} to {{ inventory_hostname }}"
+    msg: "SUMMARIZE: Deployed version {{ app_version }} to {{ inventory_hostname }}"
   when: app_version is defined
 ```
 
@@ -87,7 +87,7 @@ You can use special logs within roles to track role execution:
 # roles/deploy/tasks/main.yml
 - name: Log role start
   debug:
-    msg: "ANSIBLE_ACTION_LOG: Starting application deployment role"
+    msg: "SUMMARIZE: Starting application deployment role"
 
 - name: Pre-deployment backup
   include_tasks: backup.yml
@@ -97,7 +97,7 @@ You can use special logs within roles to track role execution:
 
 - name: Log role completion
   debug:
-    msg: "ANSIBLE_ACTION_LOG: Application deployment role completed"
+    msg: "SUMMARIZE: Application deployment role completed"
 ```
 
 ### Example 5: Loop Tracking
@@ -114,7 +114,7 @@ Track progress through loops:
 # deploy_region.yml
 - name: Log region deployment
   debug:
-    msg: "ANSIBLE_ACTION_LOG: Deploying to region {{ region.name }}"
+    msg: "SUMMARIZE: Deploying to region {{ region.name }}"
 ```
 
 ## Complete Playbook Example
@@ -132,14 +132,14 @@ Here's a complete example showing various uses of special logging:
   tasks:
     - name: Log deployment initiation
       debug:
-        msg: "ANSIBLE_ACTION_LOG: Starting deployment of application version {{ app_version }}"
+        msg: "SUMMARIZE: Starting deployment of application version {{ app_version }}"
       run_once: yes
 
     - name: Create database backup
       shell: |
         backup_file="/backups/db_$(date +%Y%m%d_%H%M%S).sql"
         mysqldump -u {{ db_user }} app_database > "$backup_file"
-        echo "ANSIBLE_ACTION_LOG: Database backup completed: $backup_file"
+        echo "SUMMARIZE: Database backup completed: $backup_file"
       register: backup_output
       run_once: yes
 
@@ -155,7 +155,7 @@ Here's a complete example showing various uses of special logging:
 
     - name: Log deployment to each host
       debug:
-        msg: "ANSIBLE_ACTION_LOG: Deploying version {{ app_version }} to {{ inventory_hostname }}"
+        msg: "SUMMARIZE: Deploying version {{ app_version }} to {{ inventory_hostname }}"
 
     - name: Copy application files
       copy:
@@ -189,12 +189,12 @@ Here's a complete example showing various uses of special logging:
 
     - name: Log health check result
       debug:
-        msg: "ANSIBLE_ACTION_LOG: Application health check passed on {{ inventory_hostname }}"
+        msg: "SUMMARIZE: Application health check passed on {{ inventory_hostname }}"
       when: health.status == 200
 
     - name: Log completion
       debug:
-        msg: "ANSIBLE_ACTION_LOG: Production deployment completed successfully - all hosts healthy"
+        msg: "SUMMARIZE: Production deployment completed successfully - all hosts healthy"
       run_once: yes
 ```
 
@@ -224,7 +224,7 @@ Example:
 ```yaml
 # This log message:
 - debug:
-    msg: "ANSIBLE_ACTION_LOG: Connected with api_key=abc123 password=secret"
+    msg: "SUMMARIZE: Connected with api_key=abc123 password=secret"
 
 # Will be displayed as:
 - Connected with api_key=*** password=***
@@ -250,7 +250,7 @@ However, you should still avoid intentionally logging sensitive information. Use
 
 ## Technical Details
 
-- **Pattern**: `ANSIBLE_ACTION_LOG:` (case-sensitive, must be uppercase)
+- **Pattern**: `SUMMARIZE:` (case-sensitive, must be uppercase)
 - **Format**: The marker can appear anywhere in a line; the message is everything after the colon
 - **Whitespace**: Leading/trailing whitespace in messages is automatically trimmed
 - **Redaction**: Sensitive key-value patterns are automatically masked
@@ -269,7 +269,7 @@ Special logging works with:
 ## Troubleshooting
 
 **Q: My special logs aren't appearing in the summary**
-- Verify the marker is uppercase: `ANSIBLE_ACTION_LOG:` not `ansible_action_log:`
+- Verify the marker is uppercase: `SUMMARIZE:` not `ansible_action_log:`
 - Ensure the message is actually being output (check raw logs)
 - Confirm the colon `:` immediately follows the marker
 

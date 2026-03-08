@@ -50,7 +50,7 @@ pyproject.toml
 
 ## Resolved Decisions (2026-03-08)
 
-1. Special logging uses `ANSIBLE_ACTION_LOG:` marker pattern (case-sensitive, uppercase).
+1. Special logging uses `SUMMARIZE:` marker pattern (case-sensitive, uppercase).
 2. Special logs are captured from any output line and displayed in dedicated summary section.
 3. Special log messages automatically redacted using same sensitive-pattern logic as command/input redaction.
 4. No line number references shown in summary (simplified display for end users).
