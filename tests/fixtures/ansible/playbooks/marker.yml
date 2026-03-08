@@ -1,0 +1,10 @@
+---
+- name: Playbook run marker test
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Create marker file to validate playbook execution
+      ansible.builtin.file:
+        path: /tmp/ansible-action-playbook-marker
+        state: touch
+        mode: "0644"

@@ -38,3 +38,124 @@ jobs:
           test -n "${{ steps.e2e.outputs.automation_fetch_elapsed_ms }}"
           test -n "${{ steps.e2e.outputs.inventory_fetch_elapsed_ms }}"
           test -n "${{ steps.e2e.outputs.play_recap_json }}"
+
+  e2e-install-version:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install specific Ansible version
+        id: e2e-version
+        uses: ./
+        with:
+          execution_mode: install_or_upgrade_ansible
+          ansible_version: "2.16.0"
+          artifact_name: e2e-install-version-artifacts
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Validate specific Ansible version is installed
+        run: |
+          INSTALLED=$(python -m pip show ansible-core | grep "^Version:" | awk '{print $2}')
+          echo "Installed ansible-core version: $INSTALLED"
+          test "$INSTALLED" = "2.16.0"
+
+  e2e-upgrade:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install specific older Ansible version
+        uses: ./
+        with:
+          execution_mode: install_or_upgrade_ansible
+          ansible_version: "2.16.0"
+          artifact_name: e2e-upgrade-initial-artifacts
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Validate initial Ansible version installed
+        run: |
+          INSTALLED=$(python -m pip show ansible-core | grep "^Version:" | awk '{print $2}')
+          echo "Initial ansible-core version: $INSTALLED"
+          test "$INSTALLED" = "2.16.0"
+
+      - name: Upgrade Ansible to latest
+        id: e2e-upgrade
+        uses: ./
+        with:
+          execution_mode: install_or_upgrade_ansible
+          ansible_version: latest
+          artifact_name: e2e-upgrade-latest-artifacts
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Validate Ansible was upgraded to latest
+        run: |
+          INSTALLED=$(python -m pip show ansible-core | grep "^Version:" | awk '{print $2}')
+          echo "Upgraded ansible-core version: $INSTALLED"
+          test "$INSTALLED" != "2.16.0"
+
+  e2e-playbook-run:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run marker playbook to validate actual execution
+        id: e2e-playbook
+        uses: ./
+        with:
+          automation_repo: ${{ github.repository }}
+          automation_ref: ${{ github.sha }}
+          inventory_repo: ${{ github.repository }}
+          inventory_ref: ${{ github.sha }}
+          playbook_path: tests/fixtures/ansible/playbooks/marker.yml
+          inventory_path: tests/fixtures/ansible/inventory/hosts.yml
+          check_mode: false
+          enforce_check_mode_on_pr: false
+          artifact_name: e2e-playbook-run-artifacts
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Validate playbook executed successfully and marker file exists
+        run: |
+          echo "status=${{ steps.e2e-playbook.outputs.status }}"
+          test "${{ steps.e2e-playbook.outputs.status }}" = "success"
+          test "${{ steps.e2e-playbook.outputs.changed }}" = "1"
+          test -f /tmp/ansible-action-playbook-marker
+
+  e2e-adhoc-command:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run ad-hoc touch command
+        id: e2e-adhoc
+        uses: ./
+        with:
+          execution_mode: run_ad_hoc_command
+          automation_repo: ${{ github.repository }}
+          automation_ref: ${{ github.sha }}
+          inventory_repo: ${{ github.repository }}
+          inventory_ref: ${{ github.sha }}
+          inventory_path: tests/fixtures/ansible/inventory/hosts.yml
+          host_pattern: localhost
+          ad_hoc_module: command
+          ad_hoc_module_args: touch /tmp/ansible-action-adhoc-marker
+          artifact_name: e2e-adhoc-command-artifacts
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Validate ad-hoc command created the file
+        run: |
+          echo "status=${{ steps.e2e-adhoc.outputs.status }}"
+          test "${{ steps.e2e-adhoc.outputs.status }}" = "success"
+          test -f /tmp/ansible-action-adhoc-marker
