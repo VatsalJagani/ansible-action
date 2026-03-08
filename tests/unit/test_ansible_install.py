@@ -64,7 +64,7 @@ def test_install_ansible_pip_upgrade_failure(monkeypatch: pytest.MonkeyPatch) ->
 
 def test_install_ansible_install_failure(monkeypatch: pytest.MonkeyPatch) -> None:
     def fake_run(cmd, **kwargs):
-        if "--upgrade" in cmd:
+        if "--upgrade" in cmd and cmd[-1] == "pip":
             return _Result(returncode=0, stdout="", stderr="")
         if cmd[:2] != ["ansible-playbook", "--version"]:
             return _Result(returncode=1, stdout="", stderr="install failed")
