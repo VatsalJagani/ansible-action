@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+- Special logging mechanism to capture custom messages from Ansible playbooks for display in GitHub summary
+- New `ANSIBLE_ACTION_LOG:` marker pattern for playbook authors to highlight important events
+- Automatic redaction of sensitive information in special log messages
+- Comprehensive documentation for special logging patterns and examples
+
 ## [0.1.0] - 2026-03-07
 
 ### Added

@@ -7,6 +7,7 @@ from pathlib import Path
 from .failure_analysis import FailureAnalysis
 from .inputs import ActionInputs
 from .recap_parser import Recap
+from .special_logs import SpecialLog
 
 SENSITIVE_KEYWORD_PATTERN = (
     r"(?:password|passwd|passphrase|secret|token|api[_-]?key|access[_-]?key|"
@@ -82,6 +83,7 @@ def build_summary(
     exit_code: int,
     log_path: Path,
     recap_json_path: Path,
+    special_logs: list[SpecialLog] | None = None,
 ) -> str:
     status_label, status_badge = _status_present(exit_code)
     safe_inputs = _safe_inputs_snapshot(inputs)
@@ -155,6 +157,20 @@ def build_summary(
             )
     else:
         lines.append("| n/a | 0 | 0 | 0 | 0 | 0 | 0 | 0 |")
+
+    # Add special logs section if any special logs were captured
+    if special_logs:
+        lines.extend([
+            "",
+            "### 📝 Special Logs",
+            "",
+            "Custom log messages captured from playbook execution:",
+            "",
+        ])
+        for log in special_logs:
+            # Redact any sensitive information in special log messages
+            safe_message = _redact_sensitive_assignments(log.message)
+            lines.append(f"- {safe_message}")
 
     lines.extend([
         "",

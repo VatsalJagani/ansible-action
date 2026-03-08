@@ -1,0 +1,53 @@
+---
+# Example playbook demonstrating special logging feature
+# This playbook shows how to use ANSIBLE_ACTION_LOG: to capture
+# custom messages that will appear in the GitHub Actions summary
+
+- name: Example Deployment with Special Logging
+  hosts: localhost
+  gather_facts: no
+
+  vars:
+    app_version: "2.5.0"
+    environment: "production"
+
+  tasks:
+    - name: Log deployment initiation
+      debug:
+        msg: "ANSIBLE_ACTION_LOG: Starting deployment of MyApp version {{ app_version }} to {{ environment }}"
+
+    - name: Simulate pre-deployment checks
+      debug:
+        msg: "Running pre-deployment checks..."
+
+    - name: Log backup start
+      debug:
+        msg: "ANSIBLE_ACTION_LOG: Creating backup before deployment"
+
+    - name: Simulate backup operation
+      shell: echo "Backup completed at $(date)"
+      register: backup_result
+
+    - name: Log backup completion
+      debug:
+        msg: "ANSIBLE_ACTION_LOG: Backup completed successfully"
+
+    - name: Simulate deployment
+      debug:
+        msg: "Deploying application files..."
+
+    - name: Log deployment milestone
+      debug:
+        msg: "ANSIBLE_ACTION_LOG: Application version {{ app_version }} deployed to {{ environment }} environment"
+
+    - name: Simulate health check
+      shell: echo "Health check passed"
+      register: health_check
+
+    - name: Log health check result
+      debug:
+        msg: "ANSIBLE_ACTION_LOG: Health check completed - application is responding correctly"
+
+    - name: Log deployment completion
+      debug:
+        msg: "ANSIBLE_ACTION_LOG: Deployment completed successfully - version {{ app_version }} is live"

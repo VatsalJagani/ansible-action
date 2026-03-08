@@ -39,7 +39,6 @@ pyproject.toml
 - P0: finalized action contract, runtime orchestration, repo fetch, Ansible install/execute, vault handling, summaries/outputs, CI + README examples.
 - P1: integration tests, E2E workflow, fetch retry hardening, summary task highlights, reusable workflow wrapper.
 - P2: interface freeze/deprecations, compatibility matrix, contract tests, migration notes.
-- Special logging from Ansible playbook: document patterns, examples, and summary integration.
 
 ## Resolved Decisions (2026-03-07)
 
@@ -48,3 +47,10 @@ pyproject.toml
 3. Summary redaction includes sensitive key-pattern assignments (for example `password`, `token`, `api_key`, `secret`).
 4. Parser behavior keeps emitting partial recap outputs when Ansible exits early.
 5. Sparse checkout is not required for v0.x.
+
+## Resolved Decisions (2026-03-08)
+
+1. Special logging uses `ANSIBLE_ACTION_LOG:` marker pattern (case-sensitive, uppercase).
+2. Special logs are captured from any output line and displayed in dedicated summary section.
+3. Special log messages automatically redacted using same sensitive-pattern logic as command/input redaction.
+4. No line number references shown in summary (simplified display for end users).
