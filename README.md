@@ -25,6 +25,7 @@ This action is an open-source Ansible runner for CI/CD pipelines. It focuses on 
 - Supports both `GITHUB_TOKEN` and user-provided repo tokens.
 - Supports vault-password mode using GitHub Secrets.
 - Produces rich GitHub Step Summary + machine-readable recap outputs.
+- **Special logging**: Capture custom messages from playbooks for GitHub summary (see [SPECIAL_LOGGING.md](docs/SPECIAL_LOGGING.md)).
 
 ## Runner Support
 
@@ -206,6 +207,7 @@ This action is an open-source Ansible runner for CI/CD pipelines. It focuses on 
 
 ## Developer Documentation
 - Maintainer notes, contract details, backlog, and open questions: [DEV.md](DEV.md)
+- Special logging patterns for custom playbook messages: [SPECIAL_LOGGING.md](docs/SPECIAL_LOGGING.md)
 
 ## Generic Example (User Repository)
 

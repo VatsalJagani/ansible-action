@@ -15,6 +15,7 @@ from .inputs import parse_inputs
 from .outputs import default_outputs
 from .recap_parser import parse_recap
 from .repo_fetch import clone_repository
+from .special_logs import extract_special_logs
 from .summary import build_summary
 from .token_resolver import resolve_token
 from .vault import VaultContext, cleanup_vault_file, prepare_vault_password_file
@@ -174,6 +175,7 @@ def main() -> int:
 
         recap = parse_recap(ansible_result.lines)
         failure_analysis = analyze_failure(ansible_result.lines, ansible_result.exit_code)
+        special_logs = extract_special_logs(ansible_result.lines)
         recap_payload = {
             "ok": recap.ok,
             "changed": recap.changed,
@@ -207,6 +209,7 @@ def main() -> int:
             exit_code=ansible_result.exit_code,
             log_path=log_path,
             recap_json_path=recap_json_path,
+            special_logs=special_logs,
         )
         summary_path.write_text(summary_text, encoding="utf-8")
         gh.write_step_summary(summary_text)
