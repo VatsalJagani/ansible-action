@@ -72,10 +72,18 @@ This action is an open-source Ansible runner for CI/CD pipelines. It focuses on 
 - Short-lived temp files for vault password; delete after run.
 - Support enterprise networking via standard proxy env (`HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY`) and optional CA bundle input.
 
-## Workflow Permissions
+## Workflow Permissions and Cross-Repo Access
 
-- Recommended minimum: `permissions: contents: read`.
-- For private cross-repo access, provide `automation_token` and/or `inventory_token` with read access to target repositories.
+Use `permissions: contents: read` as the baseline for workflows that call this action.
+
+When your `automation_repo` is under the same user or organization as the calling repository, you can often run without passing `github_token` or `automation_token` explicitly. In that setup, allow cross-repository workflow access on the automation repository:
+
+- `Settings` -> `Actions` -> `General` -> `Access`
+- Select `Accessible from repositories owned by <owner>` (or the equivalent organization policy).
+
+Token resolution follows this order: `automation_token` / `inventory_token` -> `github_token` -> environment `GITHUB_TOKEN`.
+
+Use explicit `automation_token` and/or `inventory_token` when repositories are outside the allowed access scope, in a different org/user boundary, or require credentials with different permissions.
 
 
 ## Action Inputs
