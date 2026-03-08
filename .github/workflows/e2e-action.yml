@@ -68,9 +68,11 @@ jobs:
           echo "status=${{ steps.e2e-version.outputs.status }}"
           test "${{ steps.e2e-version.outputs.status }}" = "success"
           echo "Ansible version from action:"
-          which ansible-playbook
-          ansible-playbook --version
-          ansible-playbook --version | head -1 | grep -q "2.15"
+          # Use the Python environment's bin directory to find ansible-playbook
+          ANSIBLE_PATH="$(python -c 'import sys; print(sys.prefix)')/bin/ansible-playbook"
+          echo "Using ansible-playbook from: $ANSIBLE_PATH"
+          "$ANSIBLE_PATH" --version
+          "$ANSIBLE_PATH" --version | head -1 | grep -q "2.15"
 
   e2e-playbook-run:
     runs-on: ubuntu-latest
