@@ -82,6 +82,13 @@ If `automation_repo` is private, repository Actions access settings are still im
 
 For private cross-repo access, prefer a fine-grained PAT with only the required repository permissions (or a GitHub App installation token) instead of relying only on the default `GITHUB_TOKEN`.
 
+Recommended fine-grained PAT setup (least privilege):
+
+- Repository access: `Only select repositories` and include just the private `automation_repo` and/or `inventory_repo` used by this workflow.
+- Repository permissions: `Contents: Read-only` (required for clone/fetch).
+- Repository permissions: `Metadata: Read-only` (typically granted automatically for fine-grained PATs).
+- No additional repository permissions are required for this action's repository checkout behavior.
+
 For same-owner private repository setups, configure the automation repository access policy:
 
 - `Settings` -> `Actions` -> `General` -> `Access`

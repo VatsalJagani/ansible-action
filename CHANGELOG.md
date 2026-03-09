@@ -4,6 +4,7 @@
 
 ### Changed
 - README now explicitly recommends using a fine-grained PAT (or GitHub App installation token) for private cross-repo repository access, aligning with `actions/checkout` private repository behavior.
+- README now documents a least-privilege fine-grained PAT checklist, including the minimal repository permissions needed (`Contents: read`, plus default metadata access) for private repository clone/fetch.
 
 
 ## [0.2.0] - 2026-03-08
