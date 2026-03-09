@@ -76,14 +76,22 @@ This action is an open-source Ansible runner for CI/CD pipelines. It focuses on 
 
 Use `permissions: contents: read` as the baseline for workflows that call this action.
 
-When your `automation_repo` is under the same user or organization as the calling repository, you can often run without passing `github_token` or `automation_token` explicitly. In that setup, allow cross-repository workflow access on the automation repository:
+When your `automation_repo` is public, this action can run without passing `github_token` or `automation_token` explicitly.
+
+If `automation_repo` is private, repository Actions access settings are still important for sharing actions/workflows, but git clone access for this runner typically requires an explicit token (`automation_token`, `inventory_token`, or `github_token`) with read access to the target repository.
+
+For private cross-repo access, prefer a fine-grained PAT with only the required repository permissions (or a GitHub App installation token) instead of relying only on the default `GITHUB_TOKEN`.
+
+For same-owner private repository setups, configure the automation repository access policy:
 
 - `Settings` -> `Actions` -> `General` -> `Access`
 - Select `Accessible from repositories owned by <owner>` (or the equivalent organization policy).
 
 Token resolution follows this order: `automation_token` / `inventory_token` -> `github_token` -> environment `GITHUB_TOKEN`.
 
-Use explicit `automation_token` and/or `inventory_token` when repositories are outside the allowed access scope, in a different org/user boundary, or require credentials with different permissions.
+Use explicit `automation_token` and/or `inventory_token` when repositories are private, outside allowed access scope, in a different org/user boundary, or require credentials with different permissions.
+
+Reference: the official `actions/checkout` guidance for "Checkout multiple repos (private)" states that `${{ github.token }}` is scoped to the current repository and a dedicated token is required for a different private repository.
 
 
 ## Action Inputs

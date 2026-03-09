@@ -1,6 +1,10 @@
 # Changelog
 
-## [Unchanged]
+## [Unreleased]
+
+### Changed
+- README now explicitly recommends using a fine-grained PAT (or GitHub App installation token) for private cross-repo repository access, aligning with `actions/checkout` private repository behavior.
+
 
 ## [0.2.0] - 2026-03-08
 
@@ -13,6 +17,8 @@
 ### Changed
 - **BREAKING**: Renamed `github_token` secret parameter to `action_github_token` in the reusable workflow (`reusable-run-playbook.yml`) to avoid collision with GitHub's system-reserved `GITHUB_TOKEN` name. Users calling the reusable workflow must update their `secrets:` mapping from `github_token:` to `action_github_token:`. The action input `github_token` remains unchanged.
 - README now clarifies same-owner cross-repo access setup where `GITHUB_TOKEN` can be used without passing explicit `automation_token`, including required repository Actions access settings.
+- Clone behavior now falls back to unauthenticated remote clone when token-authenticated clone returns `repository not found`, improving public cross-repo compatibility.
+- Configuration failure hints now explicitly call out private cross-repo token requirements when repository access fails.
 
 ## [0.1.0] - 2026-03-07
 

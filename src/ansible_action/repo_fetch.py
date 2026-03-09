@@ -50,6 +50,11 @@ def _is_transient_git_error(stderr: str) -> bool:
     return any(marker in lower for marker in transient_markers)
 
 
+def _is_repo_not_found_error(stderr: str) -> bool:
+    lower = stderr.lower()
+    return "repository not found" in lower or "not found" in lower
+
+
 def _run_git(
     cmd: list[str],
     cwd: Path | None = None,
@@ -123,19 +128,31 @@ def clone_repository(repo: str, ref: str, token: str | None, target_dir: Path) -
             elapsed_ms=total_elapsed_ms,
         )
 
-    url = _repo_url(repo, token)
-    clone_result = _run_git(
-        ["git", "clone", "--no-checkout", url, str(target_dir)],
-        retries=3,
-        backoff_seconds=1.0,
-        redacted_values=[token] if token else [],
-    )
+    effective_token = token
+    url = _repo_url(repo, effective_token)
+    try:
+        clone_result = _run_git(
+            ["git", "clone", "--no-checkout", url, str(target_dir)],
+            retries=3,
+            backoff_seconds=1.0,
+            redacted_values=[effective_token] if effective_token else [],
+        )
+    except ActionRuntimeError as exc:
+        if effective_token and _is_repo_not_found_error(str(exc)):
+            effective_token = None
+            clone_result = _run_git(
+                ["git", "clone", "--no-checkout", _repo_url(repo, None), str(target_dir)],
+                retries=1,
+                backoff_seconds=1.0,
+            )
+        else:
+            raise
     fetch_result = _run_git(
         ["git", "fetch", "--depth", "1", "origin", ref],
         cwd=target_dir,
         retries=3,
         backoff_seconds=1.0,
-        redacted_values=[token] if token else [],
+        redacted_values=[effective_token] if effective_token else [],
     )
     checkout_result = _run_git(["git", "checkout", "--detach", "FETCH_HEAD"], cwd=target_dir)
     head_result = _run_git(["git", "rev-parse", "HEAD"], cwd=target_dir)
