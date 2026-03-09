@@ -6,6 +6,8 @@ import time
 from dataclasses import dataclass
 from pathlib import Path
 
+from github_action_toolkit import Repo as ToolkitRepo
+
 from .errors import ActionRuntimeError
 
 
@@ -25,41 +27,24 @@ class RepoFetchResult:
     elapsed_ms: int
 
 
-def _repo_url(repo: str, token: str | None) -> str:
+def _repo_url(repo: str) -> str:
     if repo.startswith("http://") or repo.startswith("https://"):
         return repo
     if "/" not in repo:
         raise ActionRuntimeError(f"Invalid repository format: {repo}. Expected owner/repo")
-    if token:
-        return f"https://x-access-token:{token}@github.com/{repo}.git"
     return f"https://github.com/{repo}.git"
 
 
-def _is_transient_git_error(stderr: str) -> bool:
-    transient_markers = [
-        "could not resolve host",
-        "connection timed out",
-        "operation timed out",
-        "failed to connect",
-        "connection reset",
-        "tls handshake timeout",
-        "early eof",
-        "remote end hung up unexpectedly",
-    ]
-    lower = stderr.lower()
-    return any(marker in lower for marker in transient_markers)
-
-
-def _is_repo_not_found_error(stderr: str) -> bool:
-    lower = stderr.lower()
-    return "repository not found" in lower or "not found" in lower
+def _metadata_value(meta: dict[str, int | bool] | None, key: str, default: int) -> int:
+    if not meta:
+        return default
+    value = meta.get(key)
+    return value if isinstance(value, int) else default
 
 
 def _run_git(
     cmd: list[str],
     cwd: Path | None = None,
-    retries: int = 1,
-    backoff_seconds: float = 1.0,
     redacted_values: list[str] | None = None,
 ) -> GitCommandResult:
     env = os.environ.copy()
@@ -68,38 +53,29 @@ def _run_git(
     safe_cmd = " ".join(cmd[:3])
     started = time.perf_counter()
 
-    for attempt in range(1, retries + 1):
-        process = subprocess.run(
-            cmd,
-            cwd=str(cwd) if cwd else None,
-            env=env,
-            check=False,
-            capture_output=True,
-            text=True,
+    process = subprocess.run(
+        cmd,
+        cwd=str(cwd) if cwd else None,
+        env=env,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    if process.returncode == 0:
+        elapsed_ms = int((time.perf_counter() - started) * 1000)
+        return GitCommandResult(
+            stdout=process.stdout.strip(),
+            attempts=1,
+            retries_used=0,
+            elapsed_ms=elapsed_ms,
         )
-        if process.returncode == 0:
-            elapsed_ms = int((time.perf_counter() - started) * 1000)
-            return GitCommandResult(
-                stdout=process.stdout.strip(),
-                attempts=attempt,
-                retries_used=attempt - 1,
-                elapsed_ms=elapsed_ms,
-            )
 
-        stderr = process.stderr.strip()
-        for value in redactions:
-            if value:
-                stderr = stderr.replace(value, "***")
+    stderr = process.stderr.strip()
+    for value in redactions:
+        if value:
+            stderr = stderr.replace(value, "***")
 
-        transient = _is_transient_git_error(stderr)
-        if transient and attempt < retries:
-            sleep_for = backoff_seconds * (2 ** (attempt - 1))
-            time.sleep(sleep_for)
-            continue
-
-        raise ActionRuntimeError(f"Git command failed: {safe_cmd}\\n{stderr}")
-
-    raise ActionRuntimeError(f"Git command failed: {safe_cmd}")
+    raise ActionRuntimeError(f"Git command failed: {safe_cmd}\\n{stderr}")
 
 
 def clone_repository(repo: str, ref: str, token: str | None, target_dir: Path) -> RepoFetchResult:
@@ -128,39 +104,46 @@ def clone_repository(repo: str, ref: str, token: str | None, target_dir: Path) -
             elapsed_ms=total_elapsed_ms,
         )
 
-    effective_token = token
-    url = _repo_url(repo, effective_token)
+    started = time.perf_counter()
+    url = _repo_url(repo)
     try:
-        clone_result = _run_git(
-            ["git", "clone", "--no-checkout", url, str(target_dir)],
-            retries=3,
-            backoff_seconds=1.0,
-            redacted_values=[effective_token] if effective_token else [],
+        repo_manager = ToolkitRepo(
+            url=url,
+            path=str(target_dir),
+            depth=1,
+            single_branch=True,
+            clone_ref=ref,
+            github_token=token,
+            clone_no_checkout=False,
+            retry_attempts=3,
+            retry_backoff_seconds=1.0,
+            retry_backoff_multiplier=2.0,
         )
-    except ActionRuntimeError as exc:
-        if effective_token and _is_repo_not_found_error(str(exc)):
-            effective_token = None
-            clone_result = _run_git(
-                ["git", "clone", "--no-checkout", _repo_url(repo, None), str(target_dir)],
-                retries=1,
-                backoff_seconds=1.0,
-            )
-        else:
-            raise
-    fetch_result = _run_git(
-        ["git", "fetch", "--depth", "1", "origin", ref],
-        cwd=target_dir,
-        retries=3,
-        backoff_seconds=1.0,
-        redacted_values=[effective_token] if effective_token else [],
-    )
-    checkout_result = _run_git(["git", "checkout", "--detach", "FETCH_HEAD"], cwd=target_dir)
-    head_result = _run_git(["git", "rev-parse", "HEAD"], cwd=target_dir)
+    except ActionRuntimeError:
+        raise
+    except Exception as exc:
+        msg = str(exc)
+        if token:
+            msg = msg.replace(token, "***")
+        raise ActionRuntimeError(f"Git command failed: git clone --no-checkout\\n{msg}") from exc
 
-    for result in [clone_result, fetch_result, checkout_result, head_result]:
-        total_attempts += result.attempts
-        total_retries += result.retries_used
-        total_elapsed_ms += result.elapsed_ms
+    clone_meta = repo_manager.get_operation_metadata("clone")
+    checkout_meta = repo_manager.get_operation_metadata("checkout_ref")
+
+    clone_attempts = _metadata_value(clone_meta, "attempts", 1)
+    clone_retries = _metadata_value(clone_meta, "retries", max(clone_attempts - 1, 0))
+    clone_elapsed_ms = _metadata_value(clone_meta, "elapsed_ms", 0)
+
+    checkout_attempts = _metadata_value(checkout_meta, "attempts", 0)
+    checkout_retries = _metadata_value(checkout_meta, "retries", 0)
+    checkout_elapsed_ms = _metadata_value(checkout_meta, "elapsed_ms", 0)
+
+    head_result = _run_git(["git", "rev-parse", "HEAD"], cwd=target_dir)
+    total_attempts = clone_attempts + checkout_attempts + head_result.attempts
+    total_retries = clone_retries + checkout_retries + head_result.retries_used
+    total_elapsed_ms = clone_elapsed_ms + checkout_elapsed_ms + head_result.elapsed_ms
+    if total_elapsed_ms == 0:
+        total_elapsed_ms = int((time.perf_counter() - started) * 1000)
 
     return RepoFetchResult(
         resolved_ref=head_result.stdout,

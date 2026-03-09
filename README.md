@@ -94,7 +94,10 @@ For same-owner private repository setups, configure the automation repository ac
 - `Settings` -> `Actions` -> `General` -> `Access`
 - Select `Accessible from repositories owned by <owner>` (or the equivalent organization policy).
 
-Token resolution follows this order: `automation_token` / `inventory_token` -> `github_token` -> environment `GITHUB_TOKEN`.
+Token resolution follows this order:
+
+- Automation repo: `automation_token` -> `github_token` -> environment `GITHUB_TOKEN`.
+- Inventory repo: `inventory_token` -> `github_token` -> environment `GITHUB_TOKEN`.
 
 Use explicit `automation_token` and/or `inventory_token` when repositories are private, outside allowed access scope, in a different org/user boundary, or require credentials with different permissions.
 
