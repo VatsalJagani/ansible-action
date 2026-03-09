@@ -26,6 +26,16 @@ def _write_json(path: Path, payload: dict) -> None:
     path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
 
+def _configuration_failure_hint(error_message: str) -> str:
+    lower = error_message.lower()
+    if "repository not found" in lower:
+        return (
+            "Verify repository name/ref and permissions. For private cross-repo access, "
+            "provide automation_token/inventory_token (or github_token) with repo read access."
+        )
+    return "Verify action inputs, repository access tokens, and repository refs."
+
+
 def main() -> int:
     gh = GitHubClient()
 
@@ -232,9 +242,7 @@ def main() -> int:
     except (ActionInputError, ActionRuntimeError) as exc:
         gh.error(str(exc))
         outputs["failure_reason"] = str(exc)
-        outputs["failure_hint"] = (
-            "Verify action inputs, repository access tokens, and repository refs."
-        )
+        outputs["failure_hint"] = _configuration_failure_hint(str(exc))
         outputs["failure_category"] = "configuration"
         summary_path.write_text(
             "## 📘 Ansible Action Summary\n\n"
