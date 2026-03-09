@@ -98,6 +98,7 @@ def test_clone_repository_remote_path(monkeypatch: pytest.MonkeyPatch, tmp_path:
     class FakeToolkitRepo:
         def __init__(self, **kwargs):
             self.kwargs = kwargs
+            self.repo = SimpleNamespace(git=SimpleNamespace(rev_parse=lambda *_: "def456\n"))
 
         def get_operation_metadata(self, name: str):
             if name == "clone":
@@ -107,22 +108,13 @@ def test_clone_repository_remote_path(monkeypatch: pytest.MonkeyPatch, tmp_path:
             return None
 
     monkeypatch.setattr("ansible_action.repo_fetch.ToolkitRepo", FakeToolkitRepo)
-    monkeypatch.setattr(
-        "ansible_action.repo_fetch._run_git",
-        lambda *args, **kwargs: GitCommandResult(
-            stdout="def456",
-            attempts=1,
-            retries_used=0,
-            elapsed_ms=12,
-        ),
-    )
 
     fetch = clone_repository("org/repo", "main", "tok", target_dir)
 
     assert fetch.resolved_ref == "def456"
     assert fetch.attempts == 4
     assert fetch.retries_used == 1
-    assert fetch.elapsed_ms == 43
+    assert fetch.elapsed_ms >= 31
 
 
 def test_clone_repository_remote_error_redacts_token(

@@ -124,11 +124,10 @@ def clone_repository(repo: str, ref: str, token: str | None, target_dir: Path) -
         repo_manager = ToolkitRepo(
             url=url,
             path=str(target_dir),
-            depth=1,
-            single_branch=True,
+            clone_branch=None,
             clone_ref=ref,
             github_token=token,
-            clone_no_checkout=False,
+            clone_no_checkout=True,
             retry_attempts=3,
             retry_backoff_seconds=1.0,
             retry_backoff_multiplier=2.0,
@@ -152,15 +151,18 @@ def clone_repository(repo: str, ref: str, token: str | None, target_dir: Path) -
     checkout_retries = _metadata_value(checkout_meta, "retries", 0)
     checkout_elapsed_ms = _metadata_value(checkout_meta, "elapsed_ms", 0)
 
-    head_result = _run_git(["git", "rev-parse", "HEAD"], cwd=target_dir)
-    total_attempts = clone_attempts + checkout_attempts + head_result.attempts
-    total_retries = clone_retries + checkout_retries + head_result.retries_used
-    total_elapsed_ms = clone_elapsed_ms + checkout_elapsed_ms + head_result.elapsed_ms
+    head_started = time.perf_counter()
+    head_sha = repo_manager.repo.git.rev_parse("HEAD").strip()
+    head_elapsed_ms = int((time.perf_counter() - head_started) * 1000)
+
+    total_attempts = clone_attempts + checkout_attempts + 1
+    total_retries = clone_retries + checkout_retries
+    total_elapsed_ms = clone_elapsed_ms + checkout_elapsed_ms + head_elapsed_ms
     if total_elapsed_ms == 0:
         total_elapsed_ms = int((time.perf_counter() - started) * 1000)
 
     return RepoFetchResult(
-        resolved_ref=head_result.stdout,
+        resolved_ref=head_sha,
         attempts=total_attempts,
         retries_used=total_retries,
         elapsed_ms=total_elapsed_ms,
