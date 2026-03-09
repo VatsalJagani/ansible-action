@@ -42,6 +42,20 @@ def _metadata_value(meta: dict[str, int | bool] | None, key: str, default: int) 
     return value if isinstance(value, int) else default
 
 
+def _operation_meta(
+    repo_manager: ToolkitRepo,
+    operation_name: str,
+) -> dict[str, int | bool] | None:
+    raw = repo_manager.get_operation_metadata(operation_name)
+    if not isinstance(raw, dict):
+        return None
+    normalized: dict[str, int | bool] = {}
+    for key, value in raw.items():
+        if isinstance(key, str) and isinstance(value, (int, bool)):
+            normalized[key] = value
+    return normalized
+
+
 def _run_git(
     cmd: list[str],
     cwd: Path | None = None,
@@ -127,8 +141,8 @@ def clone_repository(repo: str, ref: str, token: str | None, target_dir: Path) -
             msg = msg.replace(token, "***")
         raise ActionRuntimeError(f"Git command failed: git clone --no-checkout\\n{msg}") from exc
 
-    clone_meta = repo_manager.get_operation_metadata("clone")
-    checkout_meta = repo_manager.get_operation_metadata("checkout_ref")
+    clone_meta = _operation_meta(repo_manager, "clone")
+    checkout_meta = _operation_meta(repo_manager, "checkout_ref")
 
     clone_attempts = _metadata_value(clone_meta, "attempts", 1)
     clone_retries = _metadata_value(clone_meta, "retries", max(clone_attempts - 1, 0))
