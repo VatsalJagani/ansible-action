@@ -48,7 +48,7 @@ on:
 jobs:
   run-ad-hoc:
     name: Run Ad-Hoc Command
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     permissions:
       contents: read
 

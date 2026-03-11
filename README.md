@@ -271,7 +271,7 @@ on:
 
 jobs:
   run-playbook:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     permissions:
       contents: read
     steps:
@@ -300,6 +300,7 @@ jobs:
 ## Reusable Workflow Example (Optional)
 
 You can call the reusable workflow if you prefer workflow composition over calling the action directly.
+The direct workflow examples in this README use on-prem runners (`[self-hosted, linux]`).
 
 ```yaml
 name: Ansible Deploy with PAT
@@ -339,7 +340,7 @@ on:
 
 jobs:
   run-playbook:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     permissions:
       contents: read
     steps:

@@ -20,7 +20,7 @@ on:
 jobs:
   install-or-upgrade-ansible:
     name: Install/Upgrade Ansible
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     permissions:
       contents: read
 
