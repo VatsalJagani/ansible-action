@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Fixed
+- E2E workflow tests now use the branch name (`github.head_ref || github.ref_name`) instead of `github.sha` for `automation_ref` and `inventory_ref`. In pull request contexts `github.sha` resolves to the auto-generated PR merge commit (`refs/pull/N/merge`), which is not accessible through a standard `git clone` and caused `fatal: unable to read tree` failures.
+
 ### Changed
 - README now explicitly recommends using a fine-grained PAT (or GitHub App installation token) for private cross-repo repository access, aligning with `actions/checkout` private repository behavior.
 - README now documents a least-privilege fine-grained PAT checklist, including the minimal repository permissions needed (`Contents: read`, plus default metadata access) for private repository clone/fetch.
