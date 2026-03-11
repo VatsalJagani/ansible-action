@@ -33,6 +33,47 @@ This action is an open-source Ansible runner for CI/CD pipelines. It focuses on 
 - Self-hosted: Linux runners
 - Not in scope: Windows runners
 
+## Self-Hosted Runner Setup (Linux Server, Manual Registration)
+
+Use this flow when you want to register a Linux server as a GitHub self-hosted runner.
+
+Run setup as a dedicated non-root runner user (for example `runner`) with a home directory like `/home/runner`.
+
+### Configure Runner Manually
+
+1. In GitHub, go to repository (or organization) runner setup:
+`Settings -> Actions -> Runners -> New self-hosted runner`
+
+OR Organization level runner setup: `Organization Settings -> Actions -> Runners -> New self-hosted runner`
+
+2. Choose `Linux` and your server architecture (`x64` or `ARM64`), then copy the setup commands from GitHub.
+
+3. On your Linux server, run the copied commands (`mkdir`, `curl`, `tar`, `./config.sh`, `./run.sh`) as the runner user.
+
+If you used the wrong architecture package or did something wrong, clean and retry with the matching commands:
+
+```bash
+cd /home/runner
+rm -rf actions-runner
+mkdir actions-runner && cd actions-runner
+# then run architecture-matching commands from GitHub UI
+```
+
+### Troubleshooting: Installed In Workflow, Missing In Shell
+
+Install mode can succeed in workflow logs while `python`/`ansible` are not directly available in your manual shell because the workflow uses the runner toolcache path (`/home/runner/actions-runner/_work/_tool/...`) and job-specific environment.
+
+To use the latest toolcache Python/Ansible in an interactive shell:
+
+```bash
+TOOL=$(ls -d /home/runner/actions-runner/_work/_tool/Python/*/arm64 | sort -V | tail -n 1)
+export PATH="$TOOL/bin:$PATH"
+export LD_LIBRARY_PATH="$TOOL/lib:${LD_LIBRARY_PATH:-}"
+
+python --version
+ansible --version
+```
+
 ## Baseline Architecture
 
 ### Repository Model
