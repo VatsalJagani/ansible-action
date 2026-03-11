@@ -74,11 +74,20 @@ def test_summary_contains_core_fields() -> None:
     assert "Ansible Action Summary" in output
     assert "Status:** ✅ Success" in output
     assert "changed" in output
+    assert "Automation repo & ref" in output
+    assert "org/automation (abc123)" in output
+    assert "Inventory repo & ref" in output
+    assert "org/inventory (def456)" in output
+    assert "Play Recap Totals (Playbook - playbooks/a.yml)" in output
     assert "Repository Fetch Observability" in output
     assert "Failure Analysis" in output
     assert "token1" not in output
     assert "token2" not in output
     assert "token3" not in output
+
+    assert output.index("### 📦 Repository Fetch Observability") > output.index(
+        "### ⚙️ Inputs Snapshot"
+    )
 
 
 def test_summary_redacts_sensitive_key_value_pairs() -> None:
@@ -152,6 +161,74 @@ def test_summary_redacts_sensitive_key_value_pairs() -> None:
     assert "api_key=abc123" not in output
     assert "db_password=***" in output
     assert "api_key=***" in output
+
+
+def test_summary_uses_adhoc_context_in_recap_heading() -> None:
+    inputs = ActionInputs(
+        automation_repo="org/automation",
+        automation_ref="main",
+        automation_token=None,
+        inventory_repo="org/inventory",
+        inventory_ref="main",
+        inventory_token=None,
+        playbook_path="",
+        inventory_path="inventory/dev/hosts.yml",
+        working_directory=".",
+        execution_mode="run_ad_hoc_command",
+        host_pattern="all",
+        ad_hoc_module="shell",
+        ad_hoc_module_args="pwd",
+        ansible_install_type="core",
+        ansible_version="latest",
+        python_version="3.11",
+        check_mode=False,
+        enforce_check_mode_on_pr=True,
+        tags=None,
+        skip_tags=None,
+        verbosity=0,
+        extra_vars=None,
+        extra_vars_file=None,
+        diff_mode=False,
+        become=False,
+        become_user=None,
+        forks=5,
+        timeout=10,
+        start_at_task=None,
+        ansible_config_path=None,
+        vault_password_secret_env=None,
+        github_token=None,
+        ca_bundle_path=None,
+        artifact_name="artifact",
+    )
+    recap = Recap(ok=1, changed=0, unreachable=0, failed=0, skipped=0, rescued=0, ignored=0)
+    failure_analysis = FailureAnalysis(
+        category="none",
+        reason="Execution completed successfully",
+        hint="No remediation required",
+        first_failed_task=None,
+    )
+
+    output = build_summary(
+        inputs=inputs,
+        ansible_version_line="ansible [core 2.17.0]",
+        command_string="ansible all -m shell -a pwd -i inv",
+        automation_sha="abc123",
+        inventory_sha="def456",
+        automation_fetch_attempts=1,
+        automation_fetch_retries=0,
+        automation_fetch_elapsed_ms=50,
+        inventory_fetch_attempts=1,
+        inventory_fetch_retries=0,
+        inventory_fetch_elapsed_ms=50,
+        recap=recap,
+        failure_analysis=failure_analysis,
+        exit_code=0,
+        log_path=Path("/tmp/ansible.log"),
+        recap_json_path=Path("/tmp/play_recap.json"),
+    )
+
+    assert "Play Recap Totals (Adhoc Command - pwd)" in output
+    assert "Playbook -" not in output
 
 
 def test_summary_includes_special_logs() -> None:
