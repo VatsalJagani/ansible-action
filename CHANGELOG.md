@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/VatsalJagani/ansible-action/compare/v0.2.0...v0.3.0) (2026-03-11)
+
+
+### Miscellaneous Chores
+
+* trigger release for 0.3.0 ([811d235](https://github.com/VatsalJagani/ansible-action/commit/811d2356212131a39e8a052eae59445ff4e5119c))
+
 ## [Unreleased]
 
 ### Fixed
