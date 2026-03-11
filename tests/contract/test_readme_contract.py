@@ -56,6 +56,8 @@ def test_readme_inputs_match_action_yml_contract() -> None:
     readme_input_names = [row["Input"].strip("`") for row in readme_rows]
     assert readme_input_names == list(action_inputs.keys())
 
+    description_mismatches: list[str] = []
+
     for row in readme_rows:
         name = row["Input"].strip("`")
         input_data = action_inputs[name]
@@ -70,6 +72,17 @@ def test_readme_inputs_match_action_yml_contract() -> None:
         expected_default = str(input_data.get("default", ""))
         assert readme_default == expected_default
 
+        expected_desc = _normalize_text(input_data["description"])
+        readme_desc = _normalize_text(row["Description"])
+        if readme_desc != expected_desc:
+            description_mismatches.append(
+                f"{name}: README='{row['Description']}' vs action.yml='{input_data['description']}'"
+            )
+
+    assert not description_mismatches, "Input description mismatches:\n" + "\n".join(
+        description_mismatches
+    )
+
 
 def test_readme_outputs_match_action_yml_contract() -> None:
     readme_rows = _parse_markdown_table("Action Output Variables")
@@ -79,8 +92,18 @@ def test_readme_outputs_match_action_yml_contract() -> None:
     readme_output_names = [row["Output"].strip("`") for row in readme_rows]
     assert readme_output_names == list(action_outputs.keys())
 
+    description_mismatches: list[str] = []
+
     for row in readme_rows:
         name = row["Output"].strip("`")
         expected_desc = _normalize_text(action_outputs[name]["description"])
         readme_desc = _normalize_text(row["Description"])
-        assert expected_desc in readme_desc or readme_desc in expected_desc
+        if readme_desc != expected_desc:
+            description_mismatches.append(
+                f"{name}: README='{row['Description']}' vs "
+                f"action.yml='{action_outputs[name]['description']}'"
+            )
+
+    assert not description_mismatches, "Output description mismatches:\n" + "\n".join(
+        description_mismatches
+    )

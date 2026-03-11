@@ -17,9 +17,9 @@ jobs:
         uses: ./
         with:
           automation_repo: ${{ github.repository }}
-          automation_ref: ${{ github.sha }}
+          automation_ref: ${{ github.head_ref || github.ref_name }}
           inventory_repo: ${{ github.repository }}
-          inventory_ref: ${{ github.sha }}
+          inventory_ref: ${{ github.head_ref || github.ref_name }}
           playbook_path: tests/fixtures/ansible/playbooks/sample.yml
           inventory_path: tests/fixtures/ansible/inventory/hosts.yml
           check_mode: true
@@ -112,9 +112,9 @@ jobs:
         uses: ./
         with:
           automation_repo: ${{ github.repository }}
-          automation_ref: ${{ github.sha }}
+          automation_ref: ${{ github.head_ref || github.ref_name }}
           inventory_repo: ${{ github.repository }}
-          inventory_ref: ${{ github.sha }}
+          inventory_ref: ${{ github.head_ref || github.ref_name }}
           playbook_path: tests/fixtures/ansible/playbooks/marker.yml
           inventory_path: tests/fixtures/ansible/inventory/hosts.yml
           check_mode: false
@@ -143,9 +143,9 @@ jobs:
         with:
           execution_mode: run_ad_hoc_command
           automation_repo: ${{ github.repository }}
-          automation_ref: ${{ github.sha }}
+          automation_ref: ${{ github.head_ref || github.ref_name }}
           inventory_repo: ${{ github.repository }}
-          inventory_ref: ${{ github.sha }}
+          inventory_ref: ${{ github.head_ref || github.ref_name }}
           inventory_path: tests/fixtures/ansible/inventory/hosts.yml
           host_pattern: localhost
           ad_hoc_module: command

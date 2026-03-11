@@ -5,7 +5,8 @@ Internal references for maintaining the Ansible action.
 ## Contract (pre-v1)
 
 - Python baseline: 3.11+.
-- Token resolution precedence for repo access: `automation_token` / `inventory_token` → `github_token` → `GITHUB_TOKEN`; fail explicitly when nothing valid is provided for private repos.
+- Token resolution precedence for repo access: `automation_token` / `inventory_token` → `github_token` → `GITHUB_TOKEN`.
+- Even when `automation_repo` / `inventory_repo` default to current workflow repository, recommend explicit `automation_token` / `inventory_token` (for example `${{ secrets.GITHUB_TOKEN }}`) because runtime uses direct clone operations.
 - Required behaviors: live stdout/stderr streaming, secret redaction, summary generation on success/failure, recap artifact emission when parsable, vault temp file cleanup, git fetch retry with backoff, and failure classification with remediation hints.
 - Failure output fields: `failure_category`, `failure_reason`, `failure_hint`, `first_failed_task`.
 
