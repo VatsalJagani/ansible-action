@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.4.0](https://github.com/VatsalJagani/ansible-action/compare/v0.3.0...v0.4.0) (2026-03-11)
+
 ### Changed
 - GitHub Step Summary layout is now cleaner: combined repo/ref lines, mode-aware recap context (playbook vs ad-hoc), and fetch observability moved to the end.
 - Added recommended example workflow templates under `docs/examples/` for install/upgrade, playbook run, and ad-hoc run in the split-repo model.
