@@ -116,40 +116,40 @@ Reference: the official `actions/checkout` guidance for "Checkout multiple repos
 
 | Input | Required | Default | Description |
 |---|---:|---|---|
-| `execution_mode` | No | `run_playbook` | Execution mode: `install_or_upgrade_ansible`, `run_playbook`, or `run_ad_hoc_command`. |
-| `working_directory` | No | `.` | Base working directory for execution. |
-| `ansible_version` | No | `latest` | Selected package version (`latest` or explicit version), used by install mode. |
-| `ansible_install_type` | No | `core` | Package flavor to install: `core` (`ansible-core`) or `full` (`ansible`). |
-| `python_version` | No | `3.11` | Python version for runtime setup. |
+| `execution_mode` | No | `run_playbook` | Execution mode (install_or_upgrade_ansible, run_playbook, run_ad_hoc_command). |
+| `working_directory` | No | `.` | Working directory inside automation repo. |
+| `ansible_version` | No | `latest` | Ansible package version selector (latest or explicit version). |
+| `ansible_install_type` | No | `core` | Ansible package to install (core or full). |
+| `python_version` | No | `3.11` | Python version used by setup-python. |
 | `automation_repo` | No | - | Owner/repo containing Ansible roles and playbooks (defaults to current workflow repository when omitted). |
 | `automation_ref` | No | - | Git ref for automation repo (defaults to current workflow ref when omitted). |
-| `automation_token` | No | - | Token for automation repo clone. When `automation_repo` defaults to current workflow repository, still pass `${{ secrets.GITHUB_TOKEN }}` explicitly. |
-| `inventory_repo` | No | - | Owner/repo for inventory and environment vars (defaults to current workflow repository when omitted). |
+| `automation_token` | No | - | Token for automation repo checkout; when automation_repo defaults to current workflow repository, pass an explicit token (for example secrets.GITHUB_TOKEN). |
+| `inventory_repo` | No | - | Owner/repo containing inventory and environment vars (defaults to current workflow repository when omitted). |
 | `inventory_ref` | No | - | Git ref for inventory repo (defaults to current workflow ref when omitted). |
-| `inventory_token` | No | - | Token for inventory repo clone. When `inventory_repo` defaults to current workflow repository, still pass `${{ secrets.GITHUB_TOKEN }}` explicitly. |
-| `playbook_path` | No | - | Path to the playbook inside automation repo; required for `execution_mode=run_playbook`. |
-| `inventory_path` | No | - | Inventory path inside inventory repo; required for `run_playbook` and `run_ad_hoc_command`. |
-| `host_pattern` | No | - | Unified host targeting input: playbook mode uses it as `-l` and ad-hoc mode uses it as host pattern (required for `run_ad_hoc_command`). |
-| `ad_hoc_module` | No | - | Module name for ad-hoc mode (`shell`, `command`, `ping`, etc.). Defaults to `shell` at runtime. |
-| `ad_hoc_module_args` | No | - | Module arguments for ad-hoc mode (for example `uname -a`). |
-| `check_mode` | No | `false` | Run with `--check`. Recommended true for PR validation. |
-| `enforce_check_mode_on_pr` | No | `true` | If true, PR runs fail when `check_mode` is false. |
-| `tags` | No | - | Comma-separated tags for `--tags`. |
-| `skip_tags` | No | - | Comma-separated tags for `--skip-tags`. |
-| `verbosity` | No | `0` | 0..4 mapped to `-v` options (`0` keeps Ansible default quietness). |
-| `extra_vars` | No | - | Extra vars YAML/JSON or `key=value` pairs. |
-| `extra_vars_file` | No | - | Extra vars file path from inventory repo. |
-| `diff_mode` | No | `false` | Run with `--diff`. |
-| `become` | No | `false` | Run with `--become`. |
-| `become_user` | No | - | User for `--become-user`. |
-| `forks` | No | `5` | Parallel forks (`--forks`). |
+| `inventory_token` | No | - | Token for inventory repo checkout; when inventory_repo defaults to current workflow repository, pass an explicit token (for example secrets.GITHUB_TOKEN). |
+| `playbook_path` | No | - | Playbook path inside automation repo (required for execution_mode=run_playbook). |
+| `inventory_path` | No | - | Inventory path inside inventory repo (required for run_playbook and run_ad_hoc_command). |
+| `host_pattern` | No | - | Host targeting pattern (`-l` for playbook mode; positional host pattern for ad-hoc mode). |
+| `ad_hoc_module` | No | - | Ansible ad-hoc module name for command mode (default shell). |
+| `ad_hoc_module_args` | No | - | Module arguments for ad-hoc command mode (for example uname -a). |
+| `check_mode` | No | `false` | Run ansible in check mode. |
+| `enforce_check_mode_on_pr` | No | `true` | Fail PR run if check_mode is false. |
+| `tags` | No | - | Comma-separated ansible tags. |
+| `skip_tags` | No | - | Comma-separated ansible skip-tags. |
+| `verbosity` | No | `0` | Verbosity level 0..4. |
+| `extra_vars` | No | - | Extra vars YAML/JSON or key=value list. |
+| `extra_vars_file` | No | - | Extra vars file path in inventory repo. |
+| `diff_mode` | No | `false` | Run ansible with --diff. |
+| `become` | No | `false` | Run tasks with privilege escalation (--become). |
+| `become_user` | No | - | User to become with --become-user. |
+| `forks` | No | `5` | Number of parallel forks (--forks). |
 | `timeout` | No | `10` | SSH timeout in seconds (`--timeout`). |
-| `start_at_task` | No | - | Start from task name (`--start-at-task`). |
-| `ansible_config_path` | No | - | Sets `ANSIBLE_CONFIG` for runtime execution. |
-| `vault_password_secret_env` | No | - | Env var name that holds vault password secret. |
-| `github_token` | No | - | Optional user-provided GitHub token; fallback is default `GITHUB_TOKEN`. |
+| `start_at_task` | No | - | Start execution at specific task name (--start-at-task). |
+| `ansible_config_path` | No | - | Optional ANSIBLE_CONFIG path for runtime. |
+| `vault_password_secret_env` | No | - | Env var name that contains ansible vault password. |
+| `github_token` | No | - | Optional generic token; defaults to GITHUB_TOKEN. |
 | `ca_bundle_path` | No | - | Optional CA bundle path for enterprise TLS. |
-| `artifact_name` | No | `ansible-run-artifacts` | Artifact bundle name for logs/JSON outputs. |
+| `artifact_name` | No | `ansible-run-artifacts` | Name for uploaded action artifacts. |
 
 
 ## Conditional Input Dependencies

@@ -33,7 +33,7 @@ inputs:
     required: false
     default: ''
   automation_token:
-    description: Token for automation repo checkout; when automation_repo defaults to current workflow repository, pass ${{ secrets.GITHUB_TOKEN }} explicitly
+    description: Token for automation repo checkout; when automation_repo defaults to current workflow repository, pass an explicit token (for example secrets.GITHUB_TOKEN)
     required: false
   inventory_repo:
     description: Owner/repo containing inventory and environment vars (defaults to current workflow repository when omitted)
@@ -44,7 +44,7 @@ inputs:
     required: false
     default: ''
   inventory_token:
-    description: Token for inventory repo checkout; when inventory_repo defaults to current workflow repository, pass ${{ secrets.GITHUB_TOKEN }} explicitly
+    description: Token for inventory repo checkout; when inventory_repo defaults to current workflow repository, pass an explicit token (for example secrets.GITHUB_TOKEN)
     required: false
   playbook_path:
     description: Playbook path inside automation repo (required for execution_mode=run_playbook)
