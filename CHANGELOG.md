@@ -10,6 +10,10 @@
 - README now documents a least-privilege fine-grained PAT checklist, including the minimal repository permissions needed (`Contents: read`, plus default metadata access) for private repository clone/fetch.
 - Remote repository clone now uses `github_action_toolkit` git manager (`Repo`) with existing retry/error/redaction behavior preserved by the action runtime wrapper.
 
+### Fixed
+- Authentication guidance now consistently states that when `automation_repo` and/or `inventory_repo` are omitted (defaulting to the current workflow repository), workflows should still pass explicit `automation_token` and/or `inventory_token` (for example `${{ secrets.GITHUB_TOKEN }}`) because runtime repository fetches are performed via direct clone operations.
+- Configuration failure hints now explicitly cover git auth prompt failures (`could not read Username`) and recommend explicit token wiring for same-repo defaults and cross-repo/private access.
+
 
 ## [0.2.0] - 2026-03-08
 

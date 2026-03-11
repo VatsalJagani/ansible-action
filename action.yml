@@ -25,32 +25,32 @@ inputs:
     required: false
     default: '3.11'
   automation_repo:
-    description: Owner/repo containing Ansible roles and playbooks
+    description: Owner/repo containing Ansible roles and playbooks (defaults to current workflow repository when omitted)
     required: false
     default: ''
   automation_ref:
-    description: Git ref for automation repo
+    description: Git ref for automation repo (defaults to current workflow ref when omitted)
     required: false
     default: ''
   automation_token:
-    description: Optional token for automation repo checkout
+    description: Token for automation repo checkout; when automation_repo defaults to current workflow repository, pass ${{ secrets.GITHUB_TOKEN }} explicitly
     required: false
   inventory_repo:
-    description: Owner/repo containing inventory and environment vars
+    description: Owner/repo containing inventory and environment vars (defaults to current workflow repository when omitted)
     required: false
     default: ''
   inventory_ref:
-    description: Git ref for inventory repo
+    description: Git ref for inventory repo (defaults to current workflow ref when omitted)
     required: false
     default: ''
   inventory_token:
-    description: Optional token for inventory repo checkout
+    description: Token for inventory repo checkout; when inventory_repo defaults to current workflow repository, pass ${{ secrets.GITHUB_TOKEN }} explicitly
     required: false
   playbook_path:
-    description: Playbook path inside automation repo
+    description: Playbook path inside automation repo (required for execution_mode=run_playbook)
     required: false
   inventory_path:
-    description: Inventory path inside inventory repo
+    description: Inventory path inside inventory repo (required for run_playbook and run_ad_hoc_command)
     required: false
   host_pattern:
     description: Host targeting pattern (`-l` for playbook mode; positional host pattern for ad-hoc mode)

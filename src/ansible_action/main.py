@@ -28,10 +28,11 @@ def _write_json(path: Path, payload: dict) -> None:
 
 def _configuration_failure_hint(error_message: str) -> str:
     lower = error_message.lower()
-    if "repository not found" in lower:
+    if "repository not found" in lower or "could not read username" in lower:
         return (
-            "Verify repository name/ref and permissions. For private cross-repo access, "
-            "provide automation_token/inventory_token (or github_token) with repo read access."
+            "Verify repository name/ref and credentials. Pass explicit automation_token and/or "
+            "inventory_token (for example ${{ secrets.GITHUB_TOKEN }} for current workflow repo "
+            "defaults, or a PAT/app token for cross-repo/private access)."
         )
     return "Verify action inputs, repository access tokens, and repository refs."
 

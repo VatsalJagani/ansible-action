@@ -62,13 +62,14 @@ This action is an open-source Ansible runner for CI/CD pipelines. It focuses on 
 
 - GitHub workflow inputs are static; keep optional fields in the UI and let this action's runtime validation enforce mode-specific requirements. A `workflow_dispatch` choice for `execution_mode` keeps the form tidy.
 - Default package install uses `ansible_install_type: core` and `ansible_version: latest`; switch `ansible_install_type` to `full` when you need the meta `ansible` package or pin `ansible_version` to a specific release.
-- Automation and inventory repo/ref inputs default to the current workflow repository and ref, so most single-repo playbook runs only need to set playbook and inventory paths.
+- Automation and inventory repo/ref inputs default to the current workflow repository and ref when omitted.
+- This action performs its own `git clone` calls, so pass explicit `automation_token` and/or `inventory_token` even when those repos default to the current workflow repository (for example `${{ secrets.GITHUB_TOKEN }}`).
 - Playbook runs map to `ansible-playbook -i <inventory_path> <playbook_path>`, and ad-hoc runs map to `ansible <host_pattern> -i <inventory_path> -m <module> [-a <module_args>]` plus selected options.
 - Uploaded artifacts use a default retention of 14 days.
 
 ### Security Defaults
 - Linux-only runners for v0.x/v1 baseline.
-- Allow both `GITHUB_TOKEN` (default internal access) and optional user-provided token.
+- Supports both explicit `${{ secrets.GITHUB_TOKEN }}` and user-provided repo tokens.
 - Short-lived temp files for vault password; delete after run.
 - Support enterprise networking via standard proxy env (`HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY`) and optional CA bundle input.
 
@@ -76,7 +77,12 @@ This action is an open-source Ansible runner for CI/CD pipelines. It focuses on 
 
 Use `permissions: contents: read` as the baseline for workflows that call this action.
 
-When your `automation_repo` is public, this action can run without passing `github_token` or `automation_token` explicitly.
+This action fetches repositories with direct `git clone` into temporary directories. To avoid authentication surprises, pass explicit `automation_token` and `inventory_token` for repositories used in the run, including when `automation_repo` or `inventory_repo` are omitted and default to the current workflow repository.
+
+Recommended explicit configuration for same-repo defaults:
+
+- `automation_token: ${{ secrets.GITHUB_TOKEN }}`
+- `inventory_token: ${{ secrets.GITHUB_TOKEN }}`
 
 If `automation_repo` is private, repository Actions access settings are still important for sharing actions/workflows, but git clone access for this runner typically requires an explicit token (`automation_token`, `inventory_token`, or `github_token`) with read access to the target repository.
 
@@ -101,6 +107,8 @@ Token resolution follows this order:
 
 Use explicit `automation_token` and/or `inventory_token` when repositories are private, outside allowed access scope, in a different org/user boundary, or require credentials with different permissions.
 
+If `automation_repo` and/or `inventory_repo` are omitted, they default to the current workflow repository; token guidance still applies because the runtime performs independent clone operations.
+
 Reference: the official `actions/checkout` guidance for "Checkout multiple repos (private)" states that `${{ github.token }}` is scoped to the current repository and a dedicated token is required for a different private repository.
 
 
@@ -113,12 +121,12 @@ Reference: the official `actions/checkout` guidance for "Checkout multiple repos
 | `ansible_version` | No | `latest` | Selected package version (`latest` or explicit version), used by install mode. |
 | `ansible_install_type` | No | `core` | Package flavor to install: `core` (`ansible-core`) or `full` (`ansible`). |
 | `python_version` | No | `3.11` | Python version for runtime setup. |
-| `automation_repo` | No | - | Owner/repo containing Ansible roles and playbooks (defaults to workflow repository when omitted). |
-| `automation_ref` | No | - | Git ref for automation repo (defaults to workflow ref when omitted). |
-| `automation_token` | No | - | Optional token for automation repo checkout. Falls back to `github_token`/`GITHUB_TOKEN`. |
-| `inventory_repo` | No | - | Owner/repo for inventory and environment vars (defaults to workflow repository when omitted). |
-| `inventory_ref` | No | - | Git ref for inventory repo (defaults to workflow ref when omitted). |
-| `inventory_token` | No | - | Optional token for inventory repo checkout. Falls back to `github_token`/`GITHUB_TOKEN`. |
+| `automation_repo` | No | - | Owner/repo containing Ansible roles and playbooks (defaults to current workflow repository when omitted). |
+| `automation_ref` | No | - | Git ref for automation repo (defaults to current workflow ref when omitted). |
+| `automation_token` | No | - | Token for automation repo clone. When `automation_repo` defaults to current workflow repository, still pass `${{ secrets.GITHUB_TOKEN }}` explicitly. |
+| `inventory_repo` | No | - | Owner/repo for inventory and environment vars (defaults to current workflow repository when omitted). |
+| `inventory_ref` | No | - | Git ref for inventory repo (defaults to current workflow ref when omitted). |
+| `inventory_token` | No | - | Token for inventory repo clone. When `inventory_repo` defaults to current workflow repository, still pass `${{ secrets.GITHUB_TOKEN }}` explicitly. |
 | `playbook_path` | No | - | Path to the playbook inside automation repo; required for `execution_mode=run_playbook`. |
 | `inventory_path` | No | - | Inventory path inside inventory repo; required for `run_playbook` and `run_ad_hoc_command`. |
 | `host_pattern` | No | - | Unified host targeting input: playbook mode uses it as `-l` and ad-hoc mode uses it as host pattern (required for `run_ad_hoc_command`). |
