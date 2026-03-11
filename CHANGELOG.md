@@ -5,6 +5,7 @@
 ### Changed
 - GitHub Step Summary layout is now cleaner: combined repo/ref lines, mode-aware recap context (playbook vs ad-hoc), and fetch observability moved to the end.
 - Added recommended example workflow templates under `docs/examples/` for install/upgrade, playbook run, and ad-hoc run in the split-repo model.
+- Added README instructions for manual Linux server self-hosted runner registration and troubleshooting.
 
 
 ## [0.3.0](https://github.com/VatsalJagani/ansible-action/compare/v0.2.0...v0.3.0) (2026-03-11)
