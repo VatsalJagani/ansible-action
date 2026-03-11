@@ -111,6 +111,19 @@ If `automation_repo` and/or `inventory_repo` are omitted, they default to the cu
 
 Reference: the official `actions/checkout` guidance for "Checkout multiple repos (private)" states that `${{ github.token }}` is scoped to the current repository and a dedicated token is required for a different private repository.
 
+## Example Workflow Templates
+
+For the common setup where:
+
+- `automation_repo` is a separate repository, and
+- the current workflow repository acts as `inventory_repo`,
+
+use these templates with minimal required configuration:
+
+- Install/upgrade only: [`docs/examples/ansible-install-or-upgrade.yml`](docs/examples/ansible-install-or-upgrade.yml)
+- Run ad-hoc command: [`docs/examples/ansible-run-ad-hoc-command.yml`](docs/examples/ansible-run-ad-hoc-command.yml)
+- Run playbook: [`docs/examples/ansible-run-playbook.yml`](docs/examples/ansible-run-playbook.yml)
+
 
 ## Action Inputs
 
@@ -258,7 +271,7 @@ on:
 
 jobs:
   run-playbook:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     permissions:
       contents: read
     steps:
@@ -287,6 +300,7 @@ jobs:
 ## Reusable Workflow Example (Optional)
 
 You can call the reusable workflow if you prefer workflow composition over calling the action directly.
+The direct workflow examples in this README use on-prem runners (`[self-hosted, linux]`).
 
 ```yaml
 name: Ansible Deploy with PAT
@@ -326,7 +340,7 @@ on:
 
 jobs:
   run-playbook:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux]
     permissions:
       contents: read
     steps:

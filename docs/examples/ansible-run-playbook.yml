@@ -1,0 +1,78 @@
+name: Ansible Run Playbook
+
+on:
+  workflow_dispatch:
+    inputs:
+      playbook_path:
+        description: "Playbook path inside automation repo"
+        required: true
+        default: playbooks/site.yml
+        type: string
+      inventory_path:
+        description: "Inventory path in this repository"
+        required: true
+        default: inventory/inventory.yml
+        type: string
+      host_pattern:
+        description: "Optional host limit for playbook run (-l ansible option)"
+        required: false
+        default: all
+        type: string
+      check_mode:
+        description: "Run in Ansible check mode"
+        required: true
+        default: false
+        type: boolean
+      diff_mode:
+        description: "Show file/template diffs"
+        required: true
+        default: false
+        type: boolean
+      verbosity:
+        description: "Ansible verbosity level (0-4)"
+        required: true
+        default: "0"
+        type: choice
+        options:
+          - "0"
+          - "1"
+          - "2"
+          - "3"
+          - "4"
+
+jobs:
+  run-playbook:
+    name: Run Playbook
+    runs-on: [self-hosted, linux]
+    permissions:
+      contents: read
+
+    steps:
+      - name: Validate playbook inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${{ inputs.playbook_path }}" ]]; then
+            echo "playbook_path is required when execution_mode=run_playbook" >&2
+            exit 1
+          fi
+          if [[ -z "${{ inputs.inventory_path }}" ]]; then
+            echo "inventory_path is required when execution_mode=run_playbook" >&2
+            exit 1
+          fi
+
+      - name: Run playbook with ansible-action
+        id: ansible_action
+        uses: VatsalJagani/ansible-action@test
+        with:
+          execution_mode: run_playbook
+          automation_repo: VatsalJagani/ansible-action-test-ansible-role
+          automation_ref: develop
+          automation_token: ${{ secrets.ANSIBLE_AUTOMATION_REPO_PAT }}
+          playbook_path: ${{ inputs.playbook_path }}
+          inventory_token: ${{ secrets.GITHUB_TOKEN }}
+          inventory_path: ${{ inputs.inventory_path }}
+          host_pattern: ${{ inputs.host_pattern }}
+          check_mode: ${{ inputs.check_mode }}
+          diff_mode: ${{ inputs.diff_mode }}
+          verbosity: ${{ inputs.verbosity }}

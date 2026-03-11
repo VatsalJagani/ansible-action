@@ -1,13 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+- GitHub Step Summary layout is now cleaner: combined repo/ref lines, mode-aware recap context (playbook vs ad-hoc), and fetch observability moved to the end.
+- Added recommended example workflow templates under `docs/examples/` for install/upgrade, playbook run, and ad-hoc run in the split-repo model.
+
+
 ## [0.3.0](https://github.com/VatsalJagani/ansible-action/compare/v0.2.0...v0.3.0) (2026-03-11)
 
-
-### Miscellaneous Chores
-
-* trigger release for 0.3.0 ([811d235](https://github.com/VatsalJagani/ansible-action/commit/811d2356212131a39e8a052eae59445ff4e5119c))
-
-## [Unreleased]
 
 ### Fixed
 - E2E workflow tests now use the branch name (`github.head_ref || github.ref_name`) instead of `github.sha` for `automation_ref` and `inventory_ref`. In pull request contexts `github.sha` resolves to the auto-generated PR merge commit (`refs/pull/N/merge`), which is not accessible through a standard `git clone` and caused `fatal: unable to read tree` failures.

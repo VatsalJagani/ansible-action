@@ -92,6 +92,15 @@ def build_summary(
         failure_analysis.category,
         _category_color(failure_analysis.category),
     )
+    recap_context_detail = ""
+    if inputs.execution_mode == "run_playbook":
+        recap_context_detail = f"Playbook - {inputs.playbook_path or 'n/a'}"
+    elif inputs.execution_mode == "run_ad_hoc_command":
+        recap_context_detail = f"Adhoc Command - {inputs.ad_hoc_module_args or 'n/a'}"
+
+    recap_context = "### 📊 Play Recap Totals"
+    if recap_context_detail:
+        recap_context = f"{recap_context} ({recap_context_detail})"
 
     lines = [
         "## 📘 Ansible Action Summary",
@@ -102,10 +111,16 @@ def build_summary(
         f"- **Exit code:** `{exit_code}`",
         f"- **Execution mode:** `{inputs.execution_mode}`",
         f"- **Ansible:** `{ansible_version_line}`",
-        f"- **Automation ref (resolved):** `{automation_sha}`",
-        f"- **Inventory ref (resolved):** `{inventory_sha}`",
+        (
+            "- **Automation repo & ref:** "
+            f"`{inputs.automation_repo} ({automation_sha})`"
+        ),
+        (
+            "- **Inventory repo & ref:** "
+            f"`{inputs.inventory_repo} ({inventory_sha})`"
+        ),
         "",
-        "### 📊 Play Recap Totals",
+        recap_context,
         "",
         "| ✅ ok | 🔄 changed | 🚫 unreachable | ❌ failed | ⏭️ skipped | 🛟 rescued | 🙈 ignored |",
         "|---:|---:|---:|---:|---:|---:|---:|",
@@ -114,22 +129,9 @@ def build_summary(
             f"| {recap.skipped} | {recap.rescued} | {recap.ignored} |"
         ),
         "",
-        "### 📦 Repository Fetch Observability",
-        "",
-        "| repo | 🔁 attempts | ♻️ retries | ⏱️ elapsed_ms |",
-        "|---|---:|---:|---:|",
-        (
-            f"| automation | {automation_fetch_attempts} | {automation_fetch_retries} | "
-            f"{automation_fetch_elapsed_ms} |"
-        ),
-        (
-            f"| inventory | {inventory_fetch_attempts} | {inventory_fetch_retries} | "
-            f"{inventory_fetch_elapsed_ms} |"
-        ),
-        "",
         "### 🩺 Failure Analysis",
         "",
-        f"- **Category:** `{failure_analysis.category}` {category_badge}",
+        f"- **Category:** `{failure_analysis.category}`",
         f"- **Reason:** {failure_analysis.reason}",
         f"- **Hint:** {failure_analysis.hint}",
         (
@@ -186,5 +188,21 @@ def build_summary(
 
     for key in sorted(safe_inputs.keys()):
         lines.append(f"- **{key}:** `{safe_inputs[key]}`")
+
+    lines.extend([
+        "",
+        "### 📦 Repository Fetch Observability",
+        "",
+        "| repo | 🔁 attempts | ♻️ retries | ⏱️ elapsed_ms |",
+        "|---|---:|---:|---:|",
+        (
+            f"| automation | {automation_fetch_attempts} | {automation_fetch_retries} | "
+            f"{automation_fetch_elapsed_ms} |"
+        ),
+        (
+            f"| inventory | {inventory_fetch_attempts} | {inventory_fetch_retries} | "
+            f"{inventory_fetch_elapsed_ms} |"
+        ),
+    ])
 
     return "\n".join(lines) + "\n"
