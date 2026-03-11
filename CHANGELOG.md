@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/VatsalJagani/ansible-action/compare/v0.3.0...v0.4.0) (2026-03-11)
+
+
+### Miscellaneous Chores
+
+* trigger release for 0.4.0 ([b4d5b72](https://github.com/VatsalJagani/ansible-action/commit/b4d5b7294da72d4f7f3a2249011ec967c5845514))
+
 ## [Unreleased]
 
 ### Changed
