@@ -1,0 +1,34 @@
+name: Ansible Install Or Upgrade
+
+on:
+  workflow_dispatch:
+    inputs:
+      ansible_install_type:
+        description: "Ansible package flavor to install"
+        required: true
+        default: core
+        type: choice
+        options:
+          - core
+          - full
+      ansible_version:
+        description: "Ansible version (latest or explicit version)"
+        required: true
+        default: latest
+        type: string
+
+jobs:
+  install-or-upgrade-ansible:
+    name: Install/Upgrade Ansible
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Install or upgrade Ansible with ansible-action
+        id: ansible_action
+        uses: VatsalJagani/ansible-action@test
+        with:
+          execution_mode: install_or_upgrade_ansible
+          ansible_install_type: ${{ inputs.ansible_install_type }}
+          ansible_version: ${{ inputs.ansible_version }}
