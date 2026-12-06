@@ -138,31 +138,33 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Resolve defaults
         id: defaults
         shell: bash
+        # Inputs are passed through env vars, never expanded into the script,
+        # so a value such as a branch name cannot inject shell commands.
+        env:
+          IN_AUTOMATION_REPO: ${{ inputs.automation_repo }}
+          IN_AUTOMATION_REF: ${{ inputs.automation_ref }}
+          IN_INVENTORY_REPO: ${{ inputs.inventory_repo }}
+          IN_INVENTORY_REF: ${{ inputs.inventory_ref }}
         run: |
-          if [ -z "${{ inputs.automation_repo }}" ]; then
-            echo "automation_repo=${GITHUB_REPOSITORY}" >> "$GITHUB_OUTPUT"
-          else
-            echo "automation_repo=${{ inputs.automation_repo }}" >> "$GITHUB_OUTPUT"
-          fi
-          if [ -z "${{ inputs.automation_ref }}" ]; then
-            echo "automation_ref=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
-          else
-            echo "automation_ref=${{ inputs.automation_ref }}" >> "$GITHUB_OUTPUT"
-          fi
-          if [ -z "${{ inputs.inventory_repo }}" ]; then
-            echo "inventory_repo=${GITHUB_REPOSITORY}" >> "$GITHUB_OUTPUT"
-          else
-            echo "inventory_repo=${{ inputs.inventory_repo }}" >> "$GITHUB_OUTPUT"
-          fi
-          if [ -z "${{ inputs.inventory_ref }}" ]; then
-            echo "inventory_ref=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
-          else
-            echo "inventory_ref=${{ inputs.inventory_ref }}" >> "$GITHUB_OUTPUT"
-          fi
+          set -euo pipefail
+          for value in "$IN_AUTOMATION_REPO" "$IN_AUTOMATION_REF" "$IN_INVENTORY_REPO" "$IN_INVENTORY_REF"; do
+            if [[ "$value" == *$'\n'* ]]; then
+              echo "::error::Repository and ref inputs must be a single line."
+              exit 1
+            fi
+          done
+          {
+            echo "automation_repo=${IN_AUTOMATION_REPO:-$GITHUB_REPOSITORY}"
+            echo "automation_ref=${IN_AUTOMATION_REF:-$GITHUB_REF_NAME}"
+            echo "inventory_repo=${IN_INVENTORY_REPO:-$GITHUB_REPOSITORY}"
+            echo "inventory_ref=${IN_INVENTORY_REF:-$GITHUB_REF_NAME}"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Run action
         uses: ./

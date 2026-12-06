@@ -11,6 +11,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Execute local action against fixture playbook
         id: e2e
@@ -45,6 +47,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Install specific Ansible version
         id: e2e-version
@@ -68,6 +72,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Install specific older Ansible version
         uses: ./
@@ -106,6 +112,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Run marker playbook to validate actual execution
         id: e2e-playbook
@@ -136,6 +144,8 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Run ad-hoc touch command
         id: e2e-adhoc
