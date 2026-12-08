@@ -3,8 +3,8 @@ name: Prepare release
 # Starts a release: run it from the Actions tab (Prepare release, then Run workflow on
 # develop) with the new version. It opens a release PR that sets the version in
 # pyproject.toml and the README examples, and turns the Unreleased notes in CHANGELOG.md
-# into that version's section. Merging that PR makes the Release workflow publish the
-# release. See DEV.md, "Releasing".
+# into that version's section. After merging that PR, run the Release workflow to publish
+# the release. See DEV.md, "Releasing".
 
 on:
   workflow_dispatch:
@@ -85,7 +85,7 @@ jobs:
               echo "- No Dependabot PRs were merged since ${previous:-the last release}."
             fi
             echo
-            echo "Merging this PR makes the Release workflow run the checks, tag v${VERSION} and publish the GitHub release with these notes. From 1.0.0 on it also moves the major tag (e.g. v1) to it."
+            echo "After merging this PR, run the Release workflow on develop (Actions tab, Release, Run workflow). It runs the checks, tags v${VERSION} and publishes the GitHub release with these notes. From 1.0.0 on it also moves the major tag (e.g. v1) to it."
           } > "$RUNNER_TEMP/body.md"
 
           if [ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[]')" ]; then

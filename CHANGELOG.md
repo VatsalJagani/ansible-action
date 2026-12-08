@@ -6,7 +6,7 @@ lines become its notes here and on its GitHub release. See "Releasing" in [DEV.m
 ## Unreleased
 
 ### Developer & Internal Changes
-- Releases now start from the Prepare release workflow, run by hand with the new version, instead of release-please. It opens a release PR that sets the version in `pyproject.toml` and the README examples and turns the lines under Unreleased into that version's notes. Merging the PR tags the release and publishes it on GitHub with those notes. A check now makes sure each PR adds its line here, except Dependabot's.
+- Releases now start from the Prepare release workflow, run by hand with the new version, instead of release-please. It opens a release PR that sets the version in `pyproject.toml` and the README examples and turns the lines under Unreleased into that version's notes. After the PR is merged, running the Release workflow by hand tags the release and publishes it on GitHub with those notes; neither workflow runs on its own. A check now makes sure each PR adds its line here, except Dependabot's.
 
 ## [0.4.2](https://github.com/VatsalJagani/ansible-action/compare/v0.4.1...v0.4.2) (2026-12-08)
 

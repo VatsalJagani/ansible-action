@@ -1,21 +1,20 @@
 name: Release
 
-# Publishes the version that pyproject.toml names, once it reaches develop (normally by
-# merging the PR that the Prepare release workflow opens):
+# Publishes the version that pyproject.toml names. It runs only when you start it: after
+# merging the PR that the Prepare release workflow opens, open Release in the Actions tab
+# and click Run workflow on develop. It:
 #   1. runs the tests,
 #   2. tags the commit vX.Y.Z,
 #   3. publishes the GitHub release vX.Y.Z with that version's notes from CHANGELOG.md,
 #   4. from 1.0.0 on, moves the major tag (e.g. v1) to it, unless it is a pre-release.
 #      0.x releases get no major tag: pin the full version (e.g. @v0.4.2).
-# Each step runs only if it isn't done yet, so on any other push this finds the version
-# already released and stops, and running it again finishes a release that failed halfway.
+# Each step runs only if it isn't done yet, so running it again finishes a release that
+# failed halfway, and does nothing once the version is released.
 # All of it happens in this one run, because tags pushed with the workflow's token don't
 # start other workflows. See DEV.md, "Releasing".
 
 on:
-  push:
-    branches: [develop]
-  workflow_dispatch:   # To finish a failed release: Actions, Release, Run workflow on develop.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -30,6 +29,15 @@ jobs:
     permissions:
       contents: write  # push tags and create the release
     steps:
+      - name: Check the branch
+        env:
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          if [ "$GITHUB_REF_NAME" != "$BASE" ]; then
+            echo "::error::Run this workflow on ${BASE}, not ${GITHUB_REF_NAME}."
+            exit 1
+          fi
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -87,7 +95,12 @@ jobs:
             echo "need_release=${need_release}"
             echo "need_major=${need_major}"
           } >> "$GITHUB_OUTPUT"
-          echo "${tag}: tag needed: ${need_tag}, release needed: ${need_release}, move ${major}: ${need_major}"
+          if [ "$need_tag" = "false" ] && [ "$need_release" = "false" ] && [ "$need_major" = "false" ]; then
+            echo "${tag} is already released. Run Prepare release first to release a new version." \
+              | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "${tag}: tag needed: ${need_tag}, release needed: ${need_release}, move ${major}: ${need_major}"
+          fi
 
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         if: ${{ steps.version.outputs.need_tag == 'true' || steps.version.outputs.need_release == 'true' }}

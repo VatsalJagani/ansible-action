@@ -289,7 +289,7 @@ use these templates with minimal required configuration:
 - `run_ad_hoc_command`: runs `ansible` ad-hoc command (`host pattern + module + args`) and skips install step.
 
 ## Current Release Strategy
-- A release starts when the maintainer runs the Prepare release workflow with the new version. It opens a release PR that sets the version in the examples below and in `pyproject.toml`, and turns the Unreleased notes in [CHANGELOG.md](CHANGELOG.md) into that version's section. Merging that PR tags `vX.Y.Z` and publishes the GitHub release with those notes. See "Releasing" in [DEV.md](DEV.md).
+- A release starts when the maintainer runs the Prepare release workflow with the new version. It opens a release PR that sets the version in the examples below and in `pyproject.toml`, and turns the Unreleased notes in [CHANGELOG.md](CHANGELOG.md) into that version's section. After that PR is merged, the maintainer runs the Release workflow, which tags `vX.Y.Z` and publishes the GitHub release with those notes. See "Releasing" in [DEV.md](DEV.md).
 - Pin a release tag (`@vX.Y.Z`) or its full commit SHA. While the version is `0.x`, a minor release can change inputs or outputs.
 - Enforce backward compatibility for inputs/outputs from `v1.0.0` onward.
 
