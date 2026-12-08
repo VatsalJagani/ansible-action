@@ -351,7 +351,7 @@ on:
 
 jobs:
   run-playbook:
-    uses: your-org/github-action-ansible-runner/.github/workflows/reusable-run-playbook.yml@v0
+    uses: VatsalJagani/ansible-action/.github/workflows/reusable-run-playbook.yml@v0
     with:
       automation_repo: your-org/ansible-automation
       automation_ref: main

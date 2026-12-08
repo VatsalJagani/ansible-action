@@ -208,10 +208,12 @@ runs:
 
     - name: Install dependencies
       shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
       run: |
         set -euo pipefail
         python -m pip install --upgrade pip
-        pip install "${{ github.action_path }}"
+        pip install "$ACTION_PATH"
 
     - name: Run Ansible action runtime
       id: run-action
