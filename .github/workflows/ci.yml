@@ -12,11 +12,11 @@ jobs:
   lint-test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
 
@@ -34,7 +34,7 @@ jobs:
           COVERAGE_MIN: 80
 
       - name: Publish pytest coverage summary
-        uses: VatsalJagani/pytest-cov-action@v1.3
+        uses: VatsalJagani/pytest-cov-action@v1.4
         if: ${{ always() }}
         with:
           pytest_results_file: "junit/test-results.xml"
