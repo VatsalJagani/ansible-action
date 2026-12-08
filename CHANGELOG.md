@@ -1,14 +1,20 @@
 # Changelog
 
+## [Unreleased]
+
 ## [0.4.1](https://github.com/VatsalJagani/ansible-action/compare/v0.4.0...v0.4.1) (2026-12-08)
 
+### Fixed
+- Security: the reusable workflow (`reusable-run-playbook.yml`) now passes its repo and ref inputs to shell steps through environment variables instead of expanding `${{ }}` inside the script, and rejects multi-line values, so a crafted input can no longer run shell code or add extra step outputs. `action.yml` passes `github.action_path` the same way. ([#24](https://github.com/VatsalJagani/ansible-action/pull/24))
+- CI and E2E workflows now use a read-only `GITHUB_TOKEN` and check out without persisted credentials. ([#24](https://github.com/VatsalJagani/ansible-action/pull/24))
+- README's reusable workflow example now points at this repository. ([#24](https://github.com/VatsalJagani/ansible-action/pull/24))
 
-### Bug Fixes
+### Changed
+- The action now uses `actions/setup-python@v7` and `actions/upload-artifact@v7` (were `v5` and `v4`). These run on Node 24, so self-hosted runners need a recent runner version. ([#26](https://github.com/VatsalJagani/ansible-action/pull/26))
 
-* **ci:** stop shell injection in reusable workflow and tighten workflow permissions ([953d0a8](https://github.com/VatsalJagani/ansible-action/commit/953d0a800fbc35763ffa36ef107b661ccb83cc2e))
-* **ci:** stop shell injection in reusable workflow, tighten workflow permissions ([4416283](https://github.com/VatsalJagani/ansible-action/commit/4416283415e89743ec8742012f8d49d773827c1f))
-
-## [Unreleased]
+### Developer & Internal Changes
+- Workflows bumped to `actions/checkout@v7`, `VatsalJagani/pytest-cov-action@v1.4` and `googleapis/release-please-action@v5`. ([#26](https://github.com/VatsalJagani/ansible-action/pull/26))
+- Added Dependabot for pip and GitHub Actions, weekly and grouped. ([#23](https://github.com/VatsalJagani/ansible-action/pull/23))
 
 ## [0.4.0](https://github.com/VatsalJagani/ansible-action/compare/v0.3.0...v0.4.0) (2026-03-11)
 
