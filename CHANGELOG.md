@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.1](https://github.com/VatsalJagani/ansible-action/compare/v0.4.0...v0.4.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* **ci:** stop shell injection in reusable workflow and tighten workflow permissions ([953d0a8](https://github.com/VatsalJagani/ansible-action/commit/953d0a800fbc35763ffa36ef107b661ccb83cc2e))
+* **ci:** stop shell injection in reusable workflow, tighten workflow permissions ([4416283](https://github.com/VatsalJagani/ansible-action/commit/4416283415e89743ec8742012f8d49d773827c1f))
+
 ## [Unreleased]
 
 ## [0.4.0](https://github.com/VatsalJagani/ansible-action/compare/v0.3.0...v0.4.0) (2026-03-11)
