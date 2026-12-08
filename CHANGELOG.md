@@ -3,7 +3,7 @@
 ## [0.4.2](https://github.com/VatsalJagani/ansible-action/compare/v0.4.1...v0.4.2) (2026-12-08)
 
 ### Fixed
-- README examples now name the current release: one pointed at `v0.1.0` and the reusable workflow example at a `v0` tag that doesn't exist. Each release now updates them, and the version in `pyproject.toml` (which still said `0.4.0`). ([#27](https://github.com/VatsalJagani/ansible-action/pull/27))
+- README examples now name the current release: one pointed at `v0.1.0`, and the reusable workflow example at `v0`, a tag still on 0.2.0. Each release now updates them, and the version in `pyproject.toml` (which still said `0.4.0`). ([#27](https://github.com/VatsalJagani/ansible-action/pull/27))
 
 ### Developer & Internal Changes
 - The release workflow no longer passes `release-type`, which made release-please ignore `.release-please-config.json` and `.release-please-manifest.json`. `googleapis/release-please-action` is pinned to the `v5.0.0` commit SHA. ([#27](https://github.com/VatsalJagani/ansible-action/pull/27))
