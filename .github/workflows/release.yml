@@ -1,0 +1,151 @@
+name: Release
+
+# Publishes the version that pyproject.toml names, once it reaches develop (normally by
+# merging the PR that the Prepare release workflow opens):
+#   1. runs the tests,
+#   2. tags the commit vX.Y.Z,
+#   3. publishes the GitHub release vX.Y.Z with that version's notes from CHANGELOG.md,
+#   4. from 1.0.0 on, moves the major tag (e.g. v1) to it, unless it is a pre-release.
+#      0.x releases get no major tag: pin the full version (e.g. @v0.4.2).
+# Each step runs only if it isn't done yet, so on any other push this finds the version
+# already released and stops, and running it again finishes a release that failed halfway.
+# All of it happens in this one run, because tags pushed with the workflow's token don't
+# start other workflows. See DEV.md, "Releasing".
+
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:   # To finish a failed release: Actions, Release, Run workflow on develop.
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # push tags and create the release
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0  # the tags, and the commits since the previous release for the notes
+          persist-credentials: false
+
+      - name: Work out what is left to release
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MOVE_MAJOR: "true"
+        run: |
+          version=$(python3 .github/scripts/release.py version)
+          tag="v${version}"
+          major="v${version%%.*}"
+          if [[ "$version" =~ (a|b|rc)[0-9]+$ ]]; then prerelease=true; else prerelease=false; fi
+
+          if git ls-remote --exit-code --tags origin "refs/tags/${tag}" > /dev/null; then
+            need_tag=false
+            commit=$(git rev-parse "${tag}^{commit}")
+          else
+            need_tag=true
+            commit="$GITHUB_SHA"
+          fi
+          if gh release view "$tag" > /dev/null 2>&1; then need_release=false; else need_release=true; fi
+
+          # A version older than the newest release would be published as Latest and move the major tag back,
+          # so stop instead (e.g. after a merge that put back an old version).
+          newest=$( (git tag --list 'v*'; echo "$tag") | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
+          if [ "$prerelease" = "false" ] && [ "$newest" != "$tag" ] \
+              && { [ "$need_tag" = "true" ] || [ "$need_release" = "true" ]; }; then
+            echo "::error::pyproject.toml names ${tag}, which is older than the newest release ${newest}."
+            exit 1
+          fi
+
+          # The major tag (e.g. v1) follows the newest normal release. 0.x versions get
+          # none, since a 0.x minor release may break things. An annotated tag's commit
+          # is listed as "<tag>^{}", a lightweight tag has no such line.
+          need_major=false
+          if [ "$MOVE_MAJOR" = "true" ] && [ "$major" != "v0" ] && [ "$prerelease" = "false" ] && [ "$newest" = "$tag" ]; then
+            major_commit=$(git ls-remote --tags origin "refs/tags/${major}^{}" | cut -f 1)
+            if [ -z "$major_commit" ]; then
+              major_commit=$(git ls-remote --tags origin "refs/tags/${major}" | cut -f 1)
+            fi
+            if [ "$major_commit" != "$commit" ]; then need_major=true; fi
+          fi
+
+          {
+            echo "version=${version}"
+            echo "tag=${tag}"
+            echo "major=${major}"
+            echo "commit=${commit}"
+            echo "prerelease=${prerelease}"
+            echo "need_tag=${need_tag}"
+            echo "need_release=${need_release}"
+            echo "need_major=${need_major}"
+          } >> "$GITHUB_OUTPUT"
+          echo "${tag}: tag needed: ${need_tag}, release needed: ${need_release}, move ${major}: ${need_major}"
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: ${{ steps.version.outputs.need_tag == 'true' || steps.version.outputs.need_release == 'true' }}
+        with:
+          python-version: "3.11"
+
+      - name: Run the checks and tests
+        if: ${{ steps.version.outputs.need_tag == 'true' || steps.version.outputs.need_release == 'true' }}
+        run: |
+          python -m pip install -e '.[dev]'
+          make verify-snapshots
+          make verify
+
+      # Tag locally first: the notes list the commits up to the tag, and writing them fails
+      # when CHANGELOG.md has no notes for the version, before anything is pushed.
+      - name: Tag and write the release notes
+        if: ${{ steps.version.outputs.need_tag == 'true' || steps.version.outputs.need_release == 'true' }}
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          NEED_TAG: ${{ steps.version.outputs.need_tag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "$NEED_TAG" = "true" ]; then
+            git tag --annotate "$TAG" --message "$TAG" "$GITHUB_SHA"
+          fi
+          python3 .github/scripts/release.py notes "$TAG" > "$RUNNER_TEMP/RELEASE_NOTES.md"
+          cat "$RUNNER_TEMP/RELEASE_NOTES.md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Push the tag
+        if: ${{ steps.version.outputs.need_tag == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: git push "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "refs/tags/${TAG}"
+
+      - name: Publish the GitHub release
+        if: ${{ steps.version.outputs.need_tag == 'true' || steps.version.outputs.need_release == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+        run: |
+          if [ "$PRERELEASE" = "true" ]; then latest=(--prerelease --latest=false); else latest=(--latest); fi
+          gh release create "$TAG" --verify-tag --title "$TAG" \
+            --notes-file "$RUNNER_TEMP/RELEASE_NOTES.md" "${latest[@]}"
+          echo "Published ${TAG}. To show it on GitHub Marketplace, edit the release and tick 'Publish this Action to the GitHub Marketplace'." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Move the major tag
+        if: ${{ steps.version.outputs.need_major == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          MAJOR: ${{ steps.version.outputs.major }}
+          COMMIT: ${{ steps.version.outputs.commit }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag --force --annotate "$MAJOR" --message "$MAJOR -> $TAG" "$COMMIT"
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "refs/tags/${MAJOR}"
+          echo "Moved ${MAJOR} to ${TAG}." >> "$GITHUB_STEP_SUMMARY"

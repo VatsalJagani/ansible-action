@@ -1,6 +1,20 @@
 # Changelog
 
-## [Unreleased]
+Each PR adds a line about its change under Unreleased. When a version is released, those
+lines become its notes here and on its GitHub release. See "Releasing" in [DEV.md](DEV.md).
+
+## Unreleased
+
+### Developer & Internal Changes
+- Releases now start from the Prepare release workflow, run by hand with the new version, instead of release-please. It opens a release PR that sets the version in `pyproject.toml` and the README examples and turns the lines under Unreleased into that version's notes. Merging the PR tags the release and publishes it on GitHub with those notes. A check now makes sure each PR adds its line here, except Dependabot's.
+
+## [0.4.2](https://github.com/VatsalJagani/ansible-action/compare/v0.4.1...v0.4.2) (2026-12-08)
+
+### Fixed
+- README examples now name the current release: one pointed at `v0.1.0`, and the reusable workflow example at `v0`, a tag still on 0.2.0. Each release now updates them, and the version in `pyproject.toml` (which still said `0.4.0`). ([#27](https://github.com/VatsalJagani/ansible-action/pull/27))
+
+### Developer & Internal Changes
+- The release workflow no longer passes `release-type`, which made release-please ignore `.release-please-config.json` and `.release-please-manifest.json`. `googleapis/release-please-action` is pinned to the `v5.0.0` commit SHA. ([#27](https://github.com/VatsalJagani/ansible-action/pull/27))
 
 ## [0.4.1](https://github.com/VatsalJagani/ansible-action/compare/v0.4.0...v0.4.1) (2026-12-08)
 
