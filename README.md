@@ -289,7 +289,7 @@ use these templates with minimal required configuration:
 - `run_ad_hoc_command`: runs `ansible` ad-hoc command (`host pattern + module + args`) and skips install step.
 
 ## Current Release Strategy
-- Releases are made with `release-please`: each `feat:` or `fix:` commit on `develop` updates its release PR, and merging that PR tags `vX.Y.Z`, publishes the GitHub release with its notes, and updates the version in the examples above and in `pyproject.toml`.
+- A release starts when the maintainer runs the Prepare release workflow with the new version. It opens a release PR that sets the version in the examples below and in `pyproject.toml`, and turns the Unreleased notes in [CHANGELOG.md](CHANGELOG.md) into that version's section. Merging that PR tags `vX.Y.Z` and publishes the GitHub release with those notes. See "Releasing" in [DEV.md](DEV.md).
 - Pin a release tag (`@vX.Y.Z`) or its full commit SHA. While the version is `0.x`, a minor release can change inputs or outputs.
 - Enforce backward compatibility for inputs/outputs from `v1.0.0` onward.
 
@@ -299,7 +299,6 @@ use these templates with minimal required configuration:
 
 ## Generic Example (User Repository)
 
-<!-- x-release-please-start-version -->
 ```yaml
 name: Ansible Deploy
 
@@ -338,14 +337,12 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ANSIBLE_VAULT_PASSWORD: ${{ secrets.ANSIBLE_VAULT_PASSWORD }}
 ```
-<!-- x-release-please-end -->
 
 ## Reusable Workflow Example (Optional)
 
 You can call the reusable workflow if you prefer workflow composition over calling the action directly.
 The direct workflow examples in this README use on-prem runners (`[self-hosted, linux]`).
 
-<!-- x-release-please-start-version -->
 ```yaml
 name: Ansible Deploy with PAT
 
@@ -371,7 +368,6 @@ jobs:
       inventory_token: ${{ secrets.ANSIBLE_ENV_REPO_TOKEN }}
       ansible_vault_password: ${{ secrets.ANSIBLE_VAULT_PASSWORD }}
 ```
-<!-- x-release-please-end -->
 
 ## Splunk-Specific Example
 
@@ -448,6 +444,6 @@ CI also runs `make verify-snapshots` on every PR/push to ensure snapshot drift i
 - Action metadata: [action.yml](action.yml)
 - Runtime package: [src/ansible_action](src/ansible_action)
 - Test workflows: [.github/workflows/ci.yml](.github/workflows/ci.yml), [.github/workflows/e2e-action.yml](.github/workflows/e2e-action.yml)
-- Release automation: [.github/workflows/release-please.yml](.github/workflows/release-please.yml)
+- Release automation: [.github/workflows/prepare-release.yml](.github/workflows/prepare-release.yml), [.github/workflows/release.yml](.github/workflows/release.yml), [.github/scripts/release.py](.github/scripts/release.py)
 - Reusable workflow: [.github/workflows/reusable-run-playbook.yml](.github/workflows/reusable-run-playbook.yml)
 - Unit/integration tests: [tests](tests)

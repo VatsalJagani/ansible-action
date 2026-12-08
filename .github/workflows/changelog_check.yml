@@ -1,0 +1,42 @@
+name: CHANGELOG Check
+
+# Each PR that changes the action adds a line under "## Unreleased" in CHANGELOG.md.
+# Those lines become the next release's notes. See DEV.md, "Releasing".
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  pull_request:
+    branches:
+      - develop
+    paths:
+      - 'src/**'
+      - 'action.yml'
+      - 'README.md'
+      - 'docs/**'
+      - '.github/workflows/**'
+      - '.github/scripts/**'
+
+permissions:
+  contents: read
+
+jobs:
+  changelog:
+    name: CHANGELOG
+    # Dependabot can't write a CHANGELOG entry. Its updates are added to the notes in
+    # the release PR instead, which lists them.
+    if: ${{ github.event.pull_request.user.login != 'dependabot[bot]' }}
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        fetch-depth: 0
+        persist-credentials: false
+
+    - name: Check that CHANGELOG has been updated
+      run: |
+        # If this step fails, add a line about your change under "## Unreleased" in CHANGELOG.md.
+        git diff --name-only $(git merge-base origin/develop HEAD) | grep '^CHANGELOG.md$' && echo "Thanks for helping keep our CHANGELOG up-to-date!"

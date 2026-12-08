@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [develop]
+  workflow_dispatch:   # The Prepare release workflow starts it on the release branch.
 
 permissions:
   contents: read
