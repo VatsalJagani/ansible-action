@@ -289,7 +289,7 @@ use these templates with minimal required configuration:
 - `run_ad_hoc_command`: runs `ansible` ad-hoc command (`host pattern + module + args`) and skips install step.
 
 ## Current Release Strategy
-- Releases are made with `release-please`: each `feat:` or `fix:` commit on `develop` updates its release PR, and merging that PR tags `vX.Y.Z`, publishes the GitHub release with its notes, and updates the version in the examples above and in `pyproject.toml`.
+- Releases are made with `release-please`, started by hand: running the Release Please workflow from the Actions tab opens or updates the release PR with the `feat:` and `fix:` commits since the last release. Merging that PR tags `vX.Y.Z`, publishes the GitHub release with its notes, and updates the version in the examples above and in `pyproject.toml`. Other merges into `develop` don't open or update a release PR.
 - Pin a release tag (`@vX.Y.Z`) or its full commit SHA. While the version is `0.x`, a minor release can change inputs or outputs.
 - Enforce backward compatibility for inputs/outputs from `v1.0.0` onward.
 
