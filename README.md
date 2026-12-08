@@ -320,7 +320,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Run Ansible automation
-        uses: VatsalJagani/ansible-action@v0.4.1
+        uses: VatsalJagani/ansible-action@v0.4.2
         with:
           # defaults to current repository/ref when omitted
           playbook_path: playbooks/deploy.yml
@@ -354,7 +354,7 @@ on:
 
 jobs:
   run-playbook:
-    uses: VatsalJagani/ansible-action/.github/workflows/reusable-run-playbook.yml@v0.4.1
+    uses: VatsalJagani/ansible-action/.github/workflows/reusable-run-playbook.yml@v0.4.2
     with:
       automation_repo: your-org/ansible-automation
       automation_ref: main

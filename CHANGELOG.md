@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.2](https://github.com/VatsalJagani/ansible-action/compare/v0.4.1...v0.4.2) (2026-12-08)
+
+
+### Bug Fixes
+
+* use the release-please config, and keep README and pyproject versions current ([4dd3a93](https://github.com/VatsalJagani/ansible-action/commit/4dd3a9314ca3b94f6624fd880897a2c18bc7680d))
+* use the release-please config, and keep README and pyproject versions current ([cccec7a](https://github.com/VatsalJagani/ansible-action/commit/cccec7a39bd07564c69bf57f1b180a8bb8d937b0))
+
 ## [Unreleased]
 
 ## [0.4.1](https://github.com/VatsalJagani/ansible-action/compare/v0.4.0...v0.4.1) (2026-12-08)
